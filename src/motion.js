@@ -198,6 +198,7 @@ function setupReveals() {
       '.case__facts > div',
       '.case--sushi .case__links',
       '.try__text > *',
+      '.services__deal',
       '.contact .eyebrow',
       '.contact .btn--huge',
       '.contact__handle',

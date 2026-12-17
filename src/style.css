@@ -970,14 +970,72 @@ ol, ul { padding: 0; list-style: none; }
 }
 .service__for { margin-top: 12px; color: var(--dim); font-size: 0.88rem; }
 .service__text { margin-top: 16px; color: var(--muted); font-size: 0.98rem; }
-.service__example {
+.service__price {
   margin-top: auto;
   padding-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.service__price b {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.service__price span {
+  color: var(--dim);
+  font-size: 0.85rem;
+  text-decoration: line-through;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+}
+.service__example {
+  padding-top: 18px;
   color: var(--accent);
   font-weight: 700;
   font-size: 0.92rem;
 }
 .service__example--soon { color: var(--dim); }
+/* Плашка «чому дешевше» */
+.services__deal {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: 16px;
+  padding: clamp(24px, 3.5vw, 44px);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse 60% 120% at 0% 50%, rgba(214, 255, 61, 0.14), transparent 70%),
+    var(--bg-2);
+  border: 1px solid rgba(214, 255, 61, 0.28);
+}
+.services__deal-num { display: grid; gap: 6px; }
+.services__deal-num b {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3rem, 6vw, 5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+.services__deal-num span { color: var(--muted); font-size: 0.92rem; font-weight: 600; }
+.services__deal-text h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+}
+.services__deal-text p { margin-top: 10px; max-width: 62ch; color: var(--muted); }
+.services__deal-text .services__deal-note { margin-top: 12px; color: var(--dim); font-size: 0.8rem; }
+@media (max-width: 1100px) {
+  .services__deal { grid-template-columns: auto 1fr; }
+  .services__deal .btn { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 600px) {
+  .services__deal { grid-template-columns: 1fr; }
+}
 @media (max-width: 1100px) {
   .services__grid { grid-template-columns: 1fr 1fr; }
   .service { min-height: 340px; }
