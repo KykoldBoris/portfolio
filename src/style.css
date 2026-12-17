@@ -1208,3 +1208,12 @@ ol, ul { padding: 0; list-style: none; }
   scale: none !important;
 }
 .services__deal-num b small { margin-right: 0.12em; font-size: 0.38em; letter-spacing: -0.01em; vertical-align: 0.9em; }
+.contact__handle a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); transition: color 0.2s; }
+.contact__handle a:hover { color: var(--accent); }
+.contact__handle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.footer__links { display: flex; gap: 24px; }
+.footer__inner > span, .footer__links a { white-space: nowrap; }
+@media (max-width: 600px) {
+  .footer__inner { flex-wrap: wrap; row-gap: 14px; }
+  .footer__links { gap: 18px; }
+}

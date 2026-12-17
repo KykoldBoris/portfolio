@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<title>Instagram — слайди</title>
+<style>
+  @font-face { font-family: 'Unbounded'; src: url('../../node_modules/@fontsource-variable/unbounded/files/unbounded-cyrillic-wght-normal.woff2') format('woff2'); font-weight: 200 900; unicode-range: U+0400-04FF, U+2116; }
+  @font-face { font-family: 'Unbounded'; src: url('../../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2') format('woff2'); font-weight: 200 900; }
+  @font-face { font-family: 'Manrope'; src: url('../../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2') format('woff2'); font-weight: 200 800; unicode-range: U+0400-04FF, U+2116; }
+  @font-face { font-family: 'Manrope'; src: url('../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  :root { --bg: #0a0a0b; --bg2: #141416; --line: rgba(255,255,255,.09); --text: #f4f4ef; --muted: #a3a3a0; --dim: #6c6c6a; --accent: #d6ff3d; --sushi: #ff4d8d; --anker: #ff6a3d; --c: var(--accent); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #222; display: flex; flex-wrap: wrap; gap: 30px; padding: 30px; font-family: 'Manrope', sans-serif; color: var(--text); }
+  .s { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); padding: 96px 90px 90px; display: flex; flex-direction: column; }
+  .deco { position: absolute; z-index: 0 !important; right: 150px; bottom: 120px; font-family: 'Unbounded'; font-weight: 700; font-size: 620px; line-height: 1; color: transparent; -webkit-text-stroke: 3px color-mix(in srgb, var(--c) 45%, transparent); }
+  .stats { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .stats div { padding: 30px 26px; border-radius: 30px; background: var(--bg2); border: 1px solid var(--line); }
+  .stats b { display: block; font-family: 'Unbounded'; font-weight: 600; font-size: 54px; letter-spacing: -0.03em; color: var(--c); }
+  .stats span { display: block; margin-top: 8px; font-size: 24px; line-height: 1.3; color: var(--muted); }
+  .s.story { height: 1920px; padding: 220px 90px 260px; }
+  .s::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 50% at 85% 20%, color-mix(in srgb, var(--c) 17%, transparent), transparent 70%); pointer-events: none; }
+  .s::after { content: ''; position: absolute; inset: 0; opacity: .6; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 90px 90px; mask-image: radial-gradient(ellipse at 70% 20%, #000 20%, transparent 70%); }
+  .s > * { position: relative; z-index: 1; }
+  .top { position: absolute; z-index: 2; top: 44px; left: 90px; right: 90px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 26px; color: var(--muted); }
+  .story .top { top: 120px; }
+  .top .h::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 12px; border-radius: 50%; background: var(--accent); }
+  .eyebrow { display: inline-flex; align-items: center; gap: 14px; font-weight: 700; font-size: 26px; letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+  h1, h2 { font-family: 'Unbounded', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; }
+  h1 { font-size: 92px; margin-top: 30px; }
+  h2 { font-size: 68px; margin-top: 24px; }
+  h1 em, h2 em { font-style: normal; color: var(--c); }
+  p.lead { margin-top: 32px; font-size: 38px; line-height: 1.38; color: var(--muted); }
+  .swipe { position: absolute; z-index: 4; right: 90px; bottom: 70px; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 30px; border-radius: 999px; background: rgba(10,10,11,.88); border: 1px solid var(--line); font-weight: 700; font-size: 28px; color: var(--text); }
+  .swipe b { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--c); color: var(--bg); font-size: 34px; }
+  .handle { position: absolute; z-index: 2; left: 90px; bottom: 82px; font-weight: 700; font-size: 26px; color: var(--dim); }
+  .story .handle { bottom: 160px; }
+  .list { margin-top: 56px; display: grid; gap: 26px; }
+  .item { display: grid; grid-template-columns: 84px 1fr; gap: 30px; align-items: start; padding: 32px; border-radius: 34px; background: var(--bg2); border: 1px solid var(--line); }
+  .item i { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 24px; font-size: 32px; background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); font-style: normal; font-family: 'Unbounded'; font-weight: 600; font-size: 36px; }
+  .item i svg { width: 42px; height: 42px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .item b { display: block; font-family: 'Unbounded'; font-weight: 600; font-size: 38px; letter-spacing: -0.02em; line-height: 1.15; }
+  .item span { display: block; margin-top: 10px; font-size: 30px; line-height: 1.38; color: var(--muted); }
+  .item .price { margin-top: 12px; font-family: 'Unbounded'; font-weight: 600; font-size: 30px; color: var(--c); }
+  /* телефон */
+  .phone { position: relative; width: 470px; aspect-ratio: 390 / 844; padding: 15px; border-radius: 76px; background: linear-gradient(145deg, #2a2a2f, #121215 55%, #1d1d21); box-shadow: inset 0 0 0 2px rgba(255,255,255,.14), 0 70px 140px -40px rgba(0,0,0,.9), 0 0 160px -50px var(--c); }
+  .phone::before { content: ''; position: absolute; z-index: 3; top: 30px; left: 50%; width: 30%; height: 36px; translate: -50% 0; border-radius: 99px; background: #000; }
+  .phone div { width: 100%; height: 100%; overflow: hidden; border-radius: 62px; background: #09090e; padding-top: 70px; }
+  .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .row { display: flex; gap: 60px; align-items: center; }
+  .split { margin-top: auto; display: grid; grid-template-columns: 1fr 470px; gap: 56px; align-items: end; }
+  .split .phone { margin-bottom: -330px; }
+  .split.bleed { margin-top: 40px; }
+  .tag { display: inline-flex; margin-top: 26px; padding: 14px 24px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); color: var(--c); font-weight: 700; font-size: 28px; }
+  .big { font-family: 'Unbounded'; font-weight: 600; font-size: 150px; letter-spacing: -0.05em; line-height: .9; color: var(--c); }
+  .cta { margin-top: auto; display: grid; gap: 22px; }
+  .btn { display: inline-flex; align-items: center; gap: 18px; justify-self: start; padding: 30px 44px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 800; font-size: 36px; }
+  .btn svg { width: 38px; height: 38px; fill: currentColor; }
+  .note { font-size: 28px; color: var(--dim); }
+  table { margin-top: 60px; width: 100%; border-collapse: separate; border-spacing: 0 22px; font-size: 34px; }
+  td { padding: 44px 30px; background: var(--bg2); border-block: 1px solid var(--line); }
+  td:first-child { border-left: 1px solid var(--line); border-radius: 28px 0 0 28px; font-weight: 700; }
+  td:last-child { border-right: 1px solid var(--line); border-radius: 0 28px 28px 0; }
+  td.me { font-family: 'Unbounded'; font-weight: 600; color: var(--accent); white-space: nowrap; }
+  td.them { color: var(--dim); text-decoration: line-through; white-space: nowrap; }
+  th { text-align: left; padding: 0 30px; font-size: 24px; color: var(--dim); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .stepnum { font-family: 'Unbounded'; font-weight: 600; font-size: 260px; line-height: .8; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 3px var(--c); margin-top: auto; }
+  .laptop { width: 100%; border-radius: 26px; overflow: hidden; border: 14px solid #1d1d21; box-shadow: 0 60px 120px -40px rgba(0,0,0,.9), 0 0 160px -60px var(--c); }
+  .laptop img { width: 100%; display: block; }
+  /* хайлайты */
+  .hl { width: 1080px; height: 1920px; background: var(--bg); display: grid; place-items: center; }
+  .hl span { display: grid; place-items: center; width: 560px; height: 560px; border-radius: 50%; background: var(--accent); color: var(--bg); }
+  .hl svg { width: 280px; height: 280px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .hl b { font-family: 'Unbounded'; font-weight: 700; font-size: 270px; letter-spacing: -0.04em; }
+  /* фон рилса */
+  .reel { width: 1080px; height: 1920px; padding: 150px 80px 0; }
+  .reel h2 { font-size: 60px; margin-top: 20px; }
+  .reel .rbottom { position: absolute; left: 80px; right: 80px; bottom: 120px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 34px; }
+  .reel .rbottom span { color: var(--accent); }
+  .reel .bezel::before { content: ''; position: absolute; inset: 16px; border-radius: 78px; background: #09090e; }
+  .reel .bezel::after { content: ''; position: absolute; top: 34px; left: 50%; translate: -50% 0; width: 180px; height: 44px; border-radius: 99px; background: #000; }
+  .reel .bezel { position: absolute; left: 50%; top: 470px; translate: -50% 0; width: 620px; height: 1278px; border-radius: 92px; background: linear-gradient(145deg, #2a2a2f, #121215 55%, #1d1d21); box-shadow: inset 0 0 0 2px rgba(255,255,255,.14), 0 80px 160px -40px rgba(0,0,0,.9), 0 0 200px -40px var(--c); }
+  .placeholder-sticker { margin-top: 70px; height: 300px; border: 4px dashed rgba(255,255,255,.18); border-radius: 40px; display: grid; place-items: center; color: var(--dim); font-size: 30px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const IC = {
+  bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  cal: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>',
+  grid: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
+  web: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M3 9h18M8 21h8"/></svg>',
+  chat: '<svg viewBox="0 0 24 24"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-5 4v-4H7a3 3 0 0 1-3-3z"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>',
+  zero: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg>',
+  steps: '<svg viewBox="0 0 24 24"><path d="M4 18h4v-4h4v-4h4V6h4"/></svg>',
+  roll: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>',
+  plane: '<svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg>',
+};
+const NB = (s) => s.replace(/(\d) (\d{3})/g, '$1 $2').replace(/(\d) ₴/g, '$1 ₴');
+const F = 'frames/';
+const M = '../../public/media/';
+const plane = '<svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg>';
+const topBar = (n, t) => `<div class="top"><span class="h">@mykola_apps</span><span>${n}/${t}</span></div>`;
+const swipe = '<div class="swipe">гортай <b>→</b></div>';
+const phone = (src) => `<div class="phone"><div><img src="${src}"></div></div>`;
+const item = (ic, b, span, price = '') => `<div class="item"><i>${IC[ic] ?? ic}</i><div><b>${b}</b><span>${span}</span>${price ? `<div class="price">${price}</div>` : ''}</div></div>`;
+
+// Пости: [папка, колір, [слайди]]
+const POSTS = [
+  ['01-znayomstvo', 'var(--accent)', [
+    `<p class="eyebrow">Привіт 👋</p><h1>Я Микола. Роблю <em>сайти й Telegram-застосунки</em> для бізнесу</h1><p class="lead">Щоб клієнти замовляли й записувались самі — без дзвінків і переписок.</p>
+     <div style="margin-top:auto;display:flex;gap:18px;flex-wrap:wrap"><span class="tag">Telegram Mini Apps</span><span class="tag">Боти</span><span class="tag">Сайти</span></div>${swipe}`,
+    `<p class="eyebrow">Що я роблю</p><h2>Чотири речі, які економлять вам години</h2><div class="list">
+      ${item('bag', 'Застосунок для замовлень', 'Доставка їжі, кафе, пекарні, квіти')}
+      ${item('cal', 'Онлайн-запис', 'Салони краси, барбери, масаж, автосервіси')}
+      ${item('grid', 'Каталог товарів', 'Магазини, будматеріали, кріплення')}
+      ${item('web', 'Сайт-візитка', 'Майстри, фотографи, тренери')}</div>`,
+    `<p class="eyebrow">Що це дає</p><h2>Ваш бізнес приймає замовлення, <em>навіть коли ви спите</em></h2><div class="list">
+      ${item('bolt', 'Замовлення за 30 секунд', 'Клієнт сам обирає, кладе в кошик і оформлює')}
+      ${item('chat', 'Заявки одразу в Telegram', 'Нічого не губиться в Direct і дзвінках')}
+      ${item('edit', 'Ціни й меню змінюєте самі', 'За хвилину, без програміста')}
+      ${item('zero', 'Хостинг — 0 ₴ на місяць', 'Безкоштовний тариф Cloudflare')}</div>`,
+    `<p class="eyebrow">Як почати</p><h1>Від <em>2 500 ₴</em>.<br>Запуск за 1–2 тижні</h1><p class="lead">Працюю по всій Україні. Перша консультація — безкоштовно.</p>
+     <div class="stats" style="margin-top:60px"><div><b>2</b><span>запущені проєкти</span></div><div><b>1–2 тиж.</b><span>до запуску</span></div><div><b>0 ₴</b><span>на місяць за хостинг</span></div></div>
+     <div class="cta"><span class="btn">${plane} Telegram: @Velichayschui</span><span class="note">Кейси й живе демо — за посиланням у профілі</span></div>`,
+  ]],
+  ['03-keys-sushi-san', 'var(--sushi)', [
+    `<p class="eyebrow">Кейс · доставка суші</p><h1>Sushi San: замовлення суші <em>прямо в Telegram</em></h1><div class="split" style="align-items:start"><p class="lead" style="margin:0">Як ми прибрали дзвінки й переписки з доставки суші</p>${phone(F + 'menu.png')}</div>${swipe}`,
+    `<p class="eyebrow">Задача</p><h2>Приймати замовлення <em>без дзвінків</em> і переписок</h2><p class="lead">Щоб нічого не губилось у месенджерах, а клієнт міг замовити сам — у будь-який час.</p>
+     <p class="eyebrow" style="margin-top:70px">Що зробили</p><div class="list" style="margin-top:30px">${item('bag', 'Telegram Mini App', 'Меню, кошик і оформлення прямо в Telegram')}${item('edit', 'Адмінка для власника', 'Меню, ціни й стоп-лист — за хвилину')}${item('chat', 'Бот для сповіщень', 'Кожне замовлення одразу в адміністраторів')}</div>`,
+    `<p class="eyebrow">Допи та соуси</p><div class="split" style="margin-top:30px;align-items:start"><div><h2 style="margin:0">В один тап</h2><p class="lead">Соуси, імбир, палички, «слабосолений лосось» — клієнт обирає сам. Нічого не треба уточнювати по телефону.</p></div>${phone(F + 'modal.png')}</div>`,
+    `<p class="eyebrow">Оформлення</p><div class="split" style="margin-top:30px;align-items:start"><div><h2 style="margin:0">Адреса, час, оплата</h2><p class="lead">Адреса на мапі, «якнайшвидше» або на конкретний час, зручний спосіб оплати. Замовлення одразу летить адміністраторам у Telegram.</p></div>${phone(F + 'checkout.png')}</div>`,
+    `<p class="eyebrow">Результат</p><div class="split" style="margin-top:30px;align-items:start"><div><div class="big">4,9★</div><p class="lead">Оцінка клієнтів у застосунку. Замовлення приходять у Telegram, меню власник оновлює сам за хвилину.</p><div style="margin-top:40px"><span class="btn" style="font-size:30px;padding:24px 34px">${plane} Хочу такий</span></div></div>${phone(F + 'reviews.png')}</div>`,
+  ]],
+  ['05-tsiny', 'var(--accent)', [
+    `<p class="eyebrow">Ціни 2026</p><h1>Скільки коштує <em>бот або сайт</em> для бізнесу?</h1><p class="lead">Порівняв свої ціни з прайсами українських веб-студій.</p>${swipe}`,
+    `<p class="eyebrow">Мої ціни vs студії</p><table><tr><th></th><th>У мене</th><th>Студії</th></tr>
+      <tr><td>Застосунок для замовлень</td><td class="me">від 5 000 ₴</td><td class="them">від 15 000 ₴</td></tr>
+      <tr><td>Онлайн-запис</td><td class="me">від 2 500 ₴</td><td class="them">від 5 000 ₴</td></tr>
+      <tr><td>Каталог товарів</td><td class="me">від 5 000 ₴</td><td class="them">від 15 000 ₴</td></tr>
+      <tr><td>Сайт-візитка</td><td class="me">від 5 000 ₴</td><td class="them">від 7 000 ₴</td></tr></table>
+      <p class="note" style="margin-top:auto">Ціни студій — з відкритих прайсів українських веб-студій, грудень 2026.</p>`,
+    `<p class="eyebrow">Чому дешевше</p><div class="big" style="margin-top:40px">до ×3</div><h2>дешевше за студії</h2><p class="lead">Я працюю сам — без менеджерів, офісу й накруток. Ви платите за роботу, а не за переговорні.</p>
+     <div class="list">${item('zero', 'Хостинг — 0 ₴ на місяць', 'Не треба платити щомісяця за сервер')}${item('chat', 'Консультація безкоштовно', 'Ні до чого не зобовʼязує')}</div>`,
+    `<p class="eyebrow">Дізнатися ціну</p><h1>Напишіть, що у вас за бізнес — <em>назву ціну за день</em></h1>
+     <div class="list">${item('1', 'Що за бізнес', 'Кафе, салон, магазин…')}${item('2', 'Що хочете автоматизувати', 'Замовлення, запис, каталог')}${item('3', 'Коли запускати', 'Терміново чи можна спокійно')}</div>
+     <div class="cta"><span class="btn">${plane} Telegram: @Velichayschui</span><span class="note">Або в Direct цього акаунта</span></div>`,
+  ]],
+  ['07-keys-anker', 'var(--anker)', [
+    `<p class="eyebrow">Кейс · магазин кріплення</p><h1>Анкер: каталог, який <em>оновлюється сам</em></h1><div style="margin-top:auto" class="laptop"><img src="${M}anker-laptop.webp"></div>${swipe}`,
+    `<p class="eyebrow">Задача</p><h2>Тисячі товарів — <em>без ручного введення</em></h2><p class="lead">Власник завантажує таблицю зі складської програми — ціни й залишки на сайті оновлюються самі.</p>
+     <div class="list">${item('grid', 'Імпорт Excel', 'Без ручного введення товарів')}${item('steps', 'Категорії', 'Товари самі розкладаються по розділах')}${item('plane', 'Сайт + бот у Telegram', 'Один каталог в обох місцях')}</div>`,
+    `<p class="eyebrow">Пошук</p><div class="split" style="margin-top:30px;align-items:start"><div><h2 style="margin:0">«Болт M8×40» — і він уже на екрані</h2><p class="lead">Пошук за розміром, як шукають покупці в магазині. Сайт і бот у Telegram з одним каталогом.</p></div>${phone(M + 'anker-phone.webp')}</div>`,
+    `<p class="eyebrow">Для вашого магазину</p><h1>Каталог з фото й цінами — <em>від 5 000 ₴</em></h1><p class="lead">Ви оновлюєте таблицю — каталог оновлюється сам.</p>
+     <div class="laptop" style="margin-top:56px;width:86%"><img src="${M}anker-laptop.webp"></div>
+     <div class="cta"><span class="btn">${plane} Telegram: @Velichayschui</span></div>`,
+  ]],
+  ['09-yak-pratsyuyu', 'var(--accent)', [
+    `<p class="eyebrow">Процес</p><h2>Як проходить робота: <em>від дзвінка до запуску</em> за 1–2 тижні</h2><div class="list" style="margin-top:auto;margin-bottom:100px;gap:18px">${item('01', 'Дзвінок і задача', 'безкоштовно')}${item('02', 'Дизайн', 'усі правки — до розробки')}${item('03', 'Розробка', 'тестуємо на ваших телефонах')}${item('04', 'Запуск і підтримка', 'допомагаю після запуску')}</div>${swipe}`,
+    ...[
+      ['Дзвінок і задача', 'Розбираємось, що заважає: дзвінки, переписки, хаос із замовленнями. Безкоштовно і ні до чого не зобовʼязує.'],
+      ['Дизайн', 'Показую, як виглядатиме застосунок, ще до розробки. Усі правки — на цьому етапі.'],
+      ['Розробка', 'Збираю застосунок, наповнюю меню чи каталог, тестуємо на ваших телефонах.'],
+      ['Запуск і підтримка', 'Підключаю бота, показую, як користуватися адмінкою, і допомагаю після запуску.'],
+    ].map(([t, x], i) => `<p class="eyebrow">Етап ${i + 1} / 4</p><h1>${t}</h1><p class="lead" style="font-size:44px">${x}</p><div class="stepnum">0${i + 1}</div>${i === 3 ? '<div class="cta" style="margin-top:40px"><span class="btn">' + plane + ' Обговорити проєкт</span></div>' : ''}`),
+  ]],
+];
+
+// Сторіс (1080×1920)
+const STORIES = [
+  ['story-1-demo', 'var(--sushi)', `<p class="eyebrow">Живе демо</p><h1>Спробуйте застосунок <em>Sushi San</em> самі</h1><p class="lead">Гортайте меню, збирайте кошик, оформлюйте замовлення. Нікуди не надсилається 🙂</p><div class="placeholder-sticker">сюди — стікер «Посилання» → mykola-apps.pages.dev</div><div style="margin-top:60px;display:flex;justify-content:center">${phone(F + 'menu.png')}</div>`],
+  ['story-2-opytuvannya', 'var(--accent)', `<p class="eyebrow">Опитування</p><h1>Ваші клієнти частіше <em>дзвонять чи пишуть?</em></h1><div class="placeholder-sticker" style="height:420px">сюди — стікер «Опитування»: Дзвонять / Пишуть</div><p class="lead">А якби вони могли просто натиснути «Замовити»?</p>`],
+  ['story-3-pytannya', 'var(--accent)', `<p class="eyebrow">Питання</p><h1>Що хотіли б <em>автоматизувати</em> у своєму бізнесі?</h1><div class="placeholder-sticker" style="height:420px">сюди — стікер «Запитання»</div><p class="lead">Відповім кожному й підкажу, скільки це коштуватиме.</p>`],
+  ['story-4-tsiny', 'var(--accent)', `<p class="eyebrow">Ціни</p><h1>Бот для запису — <em>від 2 500 ₴</em></h1><p class="lead">Застосунок для замовлень, каталог або сайт — від 5 000 ₴. Хостинг — 0 ₴ на місяць.</p><div class="placeholder-sticker">сюди — стікер «Посилання» або @Velichayschui</div>`],
+];
+
+// Обкладинки хайлайтів
+const HL = [['hl-sushi-san', IC.roll], ['hl-anker', IC.grid], ['hl-tsiny', '<b>₴</b>'], ['hl-protses', IC.steps], ['hl-demo', IC.plane]];
+
+// Фони для рилсів (відео вставляється ffmpeg-ом у рамку телефона)
+const REELS = [
+  ['reel-1-menu', 'Замовлення суші <em>прямо в Telegram</em>', 'Без дзвінків — клієнт обирає сам'],
+  ['reel-2-dopy', 'Соуси, васабі, палички — <em>в один тап</em>', 'Нічого не треба уточнювати по телефону'],
+  ['reel-3-oformlennya', 'Оформлення замовлення <em>за 30 секунд</em>', 'Адреса, час, оплата — і заявка вже у вас'],
+  ['reel-4-styl', 'Застосунок у <em>фірмовому стилі</em> бренду', 'Сезонне оформлення, відгуки, обране'],
+];
+
+const root = document.getElementById('root');
+const add = (html) => root.insertAdjacentHTML('beforeend', html);
+for (const [dir, c, slides] of POSTS)
+  slides.forEach((h, i) => add(`<section class="s" style="--c:${c}" data-out="posts/${dir}/${String(i + 1).padStart(2, '0')}.png">${topBar(i + 1, slides.length)}${NB(h)}</section>`));
+for (const [name, c, h] of STORIES)
+  add(`<section class="s story" style="--c:${c}" data-out="stories/${name}.png"><div class="top"><span class="h">@mykola_apps</span></div>${NB(h)}</section>`);
+for (const [name, svg] of HL) add(`<section class="hl" data-out="highlights/${name}.png"><span>${svg}</span></section>`);
+for (const [name, h, sub] of REELS)
+  add(`<section class="s reel" style="--c:var(--sushi)" data-out="reels/_bg-${name}.png"><p class="eyebrow">Кейс · Sushi San</p><h2>${h}</h2><p class="lead" style="margin-top:20px;font-size:34px">${sub}</p><div class="bezel"></div><div class="rbottom"><span>Хочете такий?</span>@mykola_apps</div></section>`);
+</script>
+</body>
+</html>
