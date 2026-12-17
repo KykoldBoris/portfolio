@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Микола — сайти та Telegram-застосунки для бізнесу</title>
+  <meta name="description" content="Сайти та Telegram Mini Apps для місцевого бізнесу: замовлення, онлайн-запис і каталог прямо в телефоні клієнта." />
+  <meta name="theme-color" content="#0a0a0b" />
+  <script>
+    // прячем первый экран до анимации; страховка — показать через 4 с, если скрипты не загрузились
+    document.documentElement.classList.add('js');
+    setTimeout(function () { document.documentElement.classList.remove('js'); }, 4000);
+  </script>
+  <meta property="og:title" content="Микола — сайти та Telegram-застосунки для бізнесу" />
+  <meta property="og:description" content="Замовлення, запис і каталог прямо в телефоні клієнта. Без зайвих дзвінків." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kykoldboris.github.io/" />
+  <meta property="og:image" content="https://kykoldboris.github.io/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0b'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23d6ff3d'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Перейти до змісту</a>
+
+  <!-- ============ Шапка ============ -->
+  <header class="header" id="top">
+    <div class="header__inner container">
+      <a class="logo" href="#top" aria-label="На початок">
+        <span class="logo__dot" aria-hidden="true"></span>
+        <span data-i18n="logo">Микола</span>
+      </a>
+      <nav class="nav" aria-label="Розділи">
+        <a href="#cases" data-i18n="nav.cases">Кейси</a>
+        <a href="#services" data-i18n="nav.services">Послуги</a>
+        <a href="#process" data-i18n="nav.process">Як працюю</a>
+        <a href="#contact" data-i18n="nav.contact">Контакти</a>
+      </nav>
+      <div class="header__actions">
+        <div class="lang" role="group" aria-label="Мова / Язык">
+          <button type="button" class="lang__btn is-active" data-lang="uk">UA</button>
+          <button type="button" class="lang__btn" data-lang="ru">RU</button>
+        </div>
+        <a class="btn btn--small btn--accent" href="https://t.me/Velichayschui" data-tg target="_blank" rel="noopener">
+          <span data-i18n="header.cta">Написати</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ 1. Перший екран ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__float" aria-hidden="true">
+        <div class="ui-float f1">
+          <div class="ui-card ui-card--product">
+          <img src="/media/roll-philadelphia.webp" alt="" width="320" height="240" />
+          <div class="ui-card__row">
+            <div>
+              <b data-i18n="float.product">Філадельфія</b>
+              <span>320 г</span>
+            </div>
+            <div class="ui-card__price">280 ₴ <i class="ui-plus ui-plus--sushi">+</i></div>
+          </div>
+        </div>
+        </div>
+        <div class="ui-float f2">
+          <div class="ui-card ui-card--note">
+          <i class="ui-icon ui-icon--tg"><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z" /></svg></i>
+          <div>
+            <b data-i18n="float.order">Нове замовлення #1042</b>
+            <span data-i18n="float.orderMeta">3 позиції · 840 ₴ · на 18:30</span>
+          </div>
+        </div>
+        </div>
+        <div class="ui-float f3">
+          <div class="ui-card ui-card--note">
+          <i class="ui-icon ui-icon--ok"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" /></svg></i>
+          <div>
+            <b data-i18n="float.booking">Запис підтверджено</b>
+            <span data-i18n="float.bookingMeta">Манікюр · пт, 14:30</span>
+          </div>
+        </div>
+        </div>
+        <div class="ui-float f4">
+          <div class="ui-card ui-card--stock">
+          <span class="ui-chip" data-i18n="float.stock">В наявності</span>
+          <b>DIN 933 M8×40</b>
+          <span data-i18n="float.stockMeta">Болт, кл. 8.8, оцинк.</span>
+        </div>
+        </div>
+        <div class="ui-float f5">
+          <div class="ui-card ui-card--cart">
+          <img src="/media/roll-set.webp" alt="" width="320" height="240" />
+          <div>
+            <b data-i18n="float.cart">Кошик · 3</b>
+            <span>1 160 ₴</span>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="hero__content container">
+        <p class="eyebrow" data-hero data-i18n="hero.eyebrow">Розробка для місцевого бізнесу · Олександрія</p>
+        <h1 class="hero__title" data-hero id="hero-title" data-i18n="hero.title">Сайти та Telegram-застосунки для вашого бізнесу</h1>
+        <p class="hero__lead" data-hero data-i18n="hero.lead">Замовлення, запис і каталог прямо в телефоні клієнта. Без зайвих дзвінків.</p>
+        <div class="hero__actions" data-hero>
+          <a class="btn btn--accent" href="https://t.me/Velichayschui" data-tg target="_blank" rel="noopener">
+            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z" /></svg>
+            <span data-i18n="hero.cta">Обговорити проєкт</span>
+          </a>
+          <a class="btn btn--ghost" href="#cases" data-i18n="hero.cases">Дивитись роботи</a>
+        </div>
+      </div>
+      <div class="hero__scroll" data-hero aria-hidden="true"><span data-i18n="hero.scroll">гортайте</span><i></i></div>
+    </section>
+
+    <!-- ============ 2. Цифри ============ -->
+    <section class="stats" aria-label="Коротко в цифрах">
+      <div class="container stats__grid">
+        <div class="stat">
+          <b class="stat__num">2</b>
+          <p class="stat__label" data-i18n="stats.projects">запущені проєкти — працюють щодня в реальних бізнесах</p>
+        </div>
+        <div class="stat">
+          <b class="stat__num" data-i18n="stats.weeksNum">1–2 тиж.</b>
+          <p class="stat__label" data-i18n="stats.weeks">від першого дзвінка до запуску</p>
+        </div>
+        <div class="stat">
+          <b class="stat__num">0 ₴</b>
+          <p class="stat__label" data-i18n="stats.hosting">на місяць за хостинг — безкоштовний тариф Cloudflare</p>
+        </div>
+        <div class="stat">
+          <b class="stat__num">24/7</b>
+          <p class="stat__label" data-i18n="stats.always">приймає замовлення, навіть коли ви спите</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. Кейс Sushi San ============ -->
+    <section class="case case--sushi" id="cases" style="--case: var(--sushi)" aria-labelledby="sushi-title">
+      <div class="container">
+        <header class="case__head">
+          <p class="case__index">01</p>
+          <p class="eyebrow" data-i18n="sushi.eyebrow">Кейс · Telegram Mini App · доставка суші</p>
+          <h2 class="case__title" id="sushi-title">Sushi San</h2>
+          <p class="case__lead" data-i18n="sushi.lead">Доставка суші в Олександрії. Замість дзвінків і переписок в Instagram — застосунок прямо в Telegram, де клієнт сам збирає замовлення.</p>
+        </header>
+
+        <!-- Частина 1: скрол-історія -->
+        <div class="story">
+          <ol class="story__steps">
+            <li class="story__step" data-step="0">
+              <span class="story__num">01</span>
+              <h3 data-i18n="sushi.s1.title">Меню і вибір страв</h3>
+              <p data-i18n="sushi.s1.text">Фото, вага, склад і ціна кожної позиції. Категорії, пошук, обране — як у великих сервісах доставки.</p>
+            </li>
+            <li class="story__step" data-step="1">
+              <span class="story__num">02</span>
+              <h3 data-i18n="sushi.s2.title">Допи та соуси</h3>
+              <p data-i18n="sushi.s2.text">Соуси, імбир і палички додаються в один тап. Нічого не треба уточнювати по телефону.</p>
+            </li>
+            <li class="story__step" data-step="2">
+              <span class="story__num">03</span>
+              <h3 data-i18n="sushi.s3.title">Кошик і оформлення</h3>
+              <p data-i18n="sushi.s3.text">Адреса на мапі, час доставки, спосіб оплати. Замовлення одразу летить адміністраторам у Telegram.</p>
+            </li>
+            <li class="story__step" data-step="3">
+              <span class="story__num">04</span>
+              <h3 data-i18n="sushi.s4.title">Стиль застосунку</h3>
+              <p data-i18n="sushi.s4.text">Фірмові кольори, власні іконки й сезонне оформлення. Застосунок виглядає як продовження бренду.</p>
+            </li>
+          </ol>
+          <div class="story__device">
+            <div class="phone">
+              <div class="phone__screen">
+                <!-- Відео записані скриптом scripts/record-sushisan.mjs; вантажаться, лише коли кейс поруч з екраном -->
+                <video class="phone__media is-active" data-step="0" poster="/media/video/sushi-1-menu.webp" muted playsinline loop preload="none" aria-hidden="true">
+                  <source src="/media/video/sushi-1-menu.webm" type="video/webm" />
+                  <source src="/media/video/sushi-1-menu.mp4" type="video/mp4" />
+                </video>
+                <video class="phone__media" data-step="1" poster="/media/video/sushi-2-extras.webp" muted playsinline loop preload="none" aria-hidden="true">
+                  <source src="/media/video/sushi-2-extras.webm" type="video/webm" />
+                  <source src="/media/video/sushi-2-extras.mp4" type="video/mp4" />
+                </video>
+                <video class="phone__media" data-step="2" poster="/media/video/sushi-3-checkout.webp" muted playsinline loop preload="none" aria-hidden="true">
+                  <source src="/media/video/sushi-3-checkout.webm" type="video/webm" />
+                  <source src="/media/video/sushi-3-checkout.mp4" type="video/mp4" />
+                </video>
+                <video class="phone__media" data-step="3" poster="/media/video/sushi-4-style.webp" muted playsinline loop preload="none" aria-hidden="true">
+                  <source src="/media/video/sushi-4-style.webm" type="video/webm" />
+                  <source src="/media/video/sushi-4-style.mp4" type="video/mp4" />
+                </video>
+              </div>
+            </div>
+            <div class="story__progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <!-- Підсумок кейсу -->
+        <dl class="case__facts">
+          <div>
+            <dt data-i18n="facts.task">Задача</dt>
+            <dd data-i18n="sushi.task">Приймати замовлення без дзвінків і переписок, щоб нічого не губилось у месенджерах.</dd>
+          </div>
+          <div>
+            <dt data-i18n="facts.done">Що зробили</dt>
+            <dd data-i18n="sushi.done">Telegram Mini App з меню, кошиком і оформленням, адмінка для власника, бот для сповіщень.</dd>
+          </div>
+          <div>
+            <dt data-i18n="facts.result">Результат</dt>
+            <dd data-i18n="sushi.result">Замовлення приходять прямо в Telegram, меню власник оновлює сам за хвилину.</dd>
+          </div>
+        </dl>
+        <div class="case__links">
+          <a class="btn btn--case" href="https://t.me/Sushisan_Oleksandria_bot" target="_blank" rel="noopener">
+            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z" /></svg>
+            <span data-i18n="sushi.open">Відкрити бота в Telegram</span>
+          </a>
+        </div>
+
+        <!-- Частина 2: «Спробуйте самі» -->
+        <div class="try">
+          <div class="try__text">
+            <p class="eyebrow" data-i18n="try.eyebrow">Живе демо</p>
+            <h3 class="try__title" data-i18n="try.title">Спробуйте самі</h3>
+            <p data-i18n="try.text">Це жива копія застосунку. Гортайте меню, додавайте страви в кошик, оформлюйте замовлення.</p>
+            <p class="try__note" data-i18n="try.note">Демо-версія: замовлення з неї нікуди не надходять.</p>
+          </div>
+          <div class="try__device">
+            <div class="phone phone--live" data-demo>
+              <div class="phone__screen">
+                <div class="phone__status" aria-hidden="true">
+                  <span data-demo-clock>13:05</span>
+                  <svg viewBox="0 0 34 12"><path d="M1 9h2v2H1zm4-2h2v4H5zm4-2h2v6H9zm4-3h2v9h-2z" /><rect x="19" y="1.5" width="13" height="9" rx="2.5" fill="none" stroke="currentColor" /><rect x="20.5" y="3" width="9" height="6" rx="1.2" /></svg>
+                </div>
+                <!-- Демо-копія Sushi San (public/demo/sushisan): вантажиться лише після натискання кнопки -->
+                <div class="phone__app" data-demo-host></div>
+                <div class="phone__placeholder" data-demo-cover>
+                  <img src="/media/sushisan-menu.webp" alt="" width="780" height="1688" loading="lazy" />
+                  <button class="phone__start" type="button" data-demo-start>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                    <span data-i18n="try.start">Запустити демо</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <a class="try__full" href="/demo/sushisan/index.html" target="_blank" rel="noopener" data-demo-full>
+              <span data-i18n="try.full">Відкрити на весь екран</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. Кейс Анкер ============ -->
+    <section class="case case--anker" style="--case: var(--anker)" aria-labelledby="anker-title">
+      <div class="container anker">
+        <header class="case__head">
+          <p class="case__index">02</p>
+          <p class="eyebrow" data-i18n="anker.eyebrow">Кейс · каталог + Telegram · магазин кріплення</p>
+          <h2 class="case__title" id="anker-title" data-i18n="anker.title">Анкер</h2>
+          <p class="case__lead" data-i18n="anker.lead">Каталог метизів та інструменту для магазину. Власник завантажує таблицю зі складської програми — ціни й залишки оновлюються самі.</p>
+          <ul class="anker__points">
+            <li data-i18n="anker.p1">Імпорт Excel без ручного введення товарів</li>
+            <li data-i18n="anker.p2">Товари самі розкладаються по категоріях</li>
+            <li data-i18n="anker.p3">Пошук за розміром: «болт M8×40»</li>
+            <li data-i18n="anker.p4">Сайт і бот у Telegram з одним каталогом</li>
+          </ul>
+          <div class="case__links">
+            <a class="btn btn--case" href="https://anker-shop.anker-shop-cloud.workers.dev" target="_blank" rel="noopener" data-i18n="anker.site">Відкрити сайт</a>
+            <a class="btn btn--ghost" href="https://t.me/Shop_Anker_bot" target="_blank" rel="noopener" data-i18n="anker.bot">Бот у Telegram</a>
+          </div>
+        </header>
+        <div class="devices">
+          <div class="laptop">
+            <div class="laptop__screen">
+              <img src="/media/anker-laptop.webp" alt="Сайт магазину Анкер на ноутбуці" width="1440" height="900" loading="lazy" data-i18n-alt="anker.altLaptop" />
+            </div>
+            <div class="laptop__base" aria-hidden="true"></div>
+          </div>
+          <div class="phone phone--small">
+            <div class="phone__screen">
+              <img src="/media/anker-phone.webp" alt="Каталог Анкер на телефоні" width="780" height="1688" loading="lazy" data-i18n-alt="anker.altPhone" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5. Послуги ============ -->
+    <section class="services" id="services" aria-labelledby="services-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow" data-i18n="services.eyebrow">Послуги</p>
+          <h2 class="section-title" id="services-title" data-i18n="services.title">Що я можу зробити для вас</h2>
+          <p class="section-lead" data-i18n="services.lead">Не про технології, а про те, що зміниться у вашому бізнесі.</p>
+        </header>
+        <div class="services__grid">
+          <article class="service">
+            <i class="service__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11H6.2z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg></i>
+            <h3 class="service__title" data-i18n="svc1.title">Застосунок для замовлень</h3>
+            <p class="service__for" data-i18n="svc1.for">Доставка їжі, кафе, пекарні, квіти</p>
+            <p class="service__text" data-i18n="svc1.text">Меню, кошик і замовлення прямо в Telegram. Заявки одразу приходять вам.</p>
+            <a class="service__example" href="#cases" data-i18n="svc1.example">Як у Sushi San →</a>
+          </article>
+          <article class="service">
+            <i class="service__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" /></svg></i>
+            <h3 class="service__title" data-i18n="svc2.title">Онлайн-запис</h3>
+            <p class="service__for" data-i18n="svc2.for">Салони краси, барбери, масаж, автосервіси, репетитори</p>
+            <p class="service__text" data-i18n="svc2.text">Клієнт сам обирає послугу, майстра й час. Менше дзвінків і переписок.</p>
+            <span class="service__example service__example--soon" data-i18n="svc2.example">Демо для салону — скоро</span>
+          </article>
+          <article class="service">
+            <i class="service__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg></i>
+            <h3 class="service__title" data-i18n="svc3.title">Каталог товарів</h3>
+            <p class="service__for" data-i18n="svc3.for">Магазини, будматеріали, кріплення</p>
+            <p class="service__text" data-i18n="svc3.text">Товари з фото й цінами. Ви оновлюєте таблицю — каталог оновлюється сам.</p>
+            <a class="service__example" href="#anker-title" data-i18n="svc3.example">Як в Анкері →</a>
+          </article>
+          <article class="service">
+            <i class="service__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3" /><path d="M3 9h18M8 21h8" /><circle cx="6" cy="6.5" r=".5" /></svg></i>
+            <h3 class="service__title" data-i18n="svc4.title">Сайт-візитка або портфоліо</h3>
+            <p class="service__for" data-i18n="svc4.for">Майстри, фотографи, тренери, приватні спеціалісти</p>
+            <p class="service__text" data-i18n="svc4.text">Гарна сторінка з роботами, відгуками й кнопкою звʼязку.</p>
+            <span class="service__example service__example--soon" data-i18n="svc4.example">Як цей сайт</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6. Як проходить робота ============ -->
+    <section class="process" id="process" aria-labelledby="process-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow" data-i18n="process.eyebrow">Процес</p>
+          <h2 class="section-title" id="process-title" data-i18n="process.title">Як проходить робота</h2>
+          <p class="section-lead" data-i18n="process.lead">Від першого дзвінка до запуску — 1–2 тижні.</p>
+        </header>
+      </div>
+      <div class="process__track">
+        <ol class="process__list container">
+          <li class="process__rail" aria-hidden="true"></li>
+          <li class="pstep">
+            <span class="pstep__num">01</span>
+            <h3 data-i18n="p1.title">Дзвінок і задача</h3>
+            <p data-i18n="p1.text">Розбираємось, що заважає: дзвінки, переписки, хаос із замовленнями. Безкоштовно і ні до чого не зобовʼязує.</p>
+          </li>
+          <li class="pstep">
+            <span class="pstep__num">02</span>
+            <h3 data-i18n="p2.title">Дизайн</h3>
+            <p data-i18n="p2.text">Показую, як виглядатиме застосунок, ще до розробки. Усі правки — на цьому етапі.</p>
+          </li>
+          <li class="pstep">
+            <span class="pstep__num">03</span>
+            <h3 data-i18n="p3.title">Розробка</h3>
+            <p data-i18n="p3.text">Збираю застосунок, наповнюю меню чи каталог, тестуємо на ваших телефонах.</p>
+          </li>
+          <li class="pstep">
+            <span class="pstep__num">04</span>
+            <h3 data-i18n="p4.title">Запуск і підтримка</h3>
+            <p data-i18n="p4.text">Підключаю бота, показую, як користуватися адмінкою, і допомагаю після запуску.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 7. Контакти ============ -->
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="container contact__inner">
+        <p class="eyebrow" data-i18n="contact.eyebrow">Контакти</p>
+        <h2 class="contact__title" id="contact-title" data-i18n="contact.title">Розкажіть про свій бізнес — запропоную рішення безкоштовно</h2>
+        <a class="btn btn--accent btn--huge" href="https://t.me/Velichayschui" data-tg target="_blank" rel="noopener">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z" /></svg>
+          <span data-i18n="contact.cta">Написати в Telegram</span>
+        </a>
+        <p class="contact__handle">@Velichayschui</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© 2026 <span data-i18n="logo">Микола</span></span>
+      <a href="#top" data-i18n="footer.top">Нагору ↑</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
