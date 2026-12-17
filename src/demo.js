@@ -4,7 +4,8 @@
 // свайп по мокапу до запуска листает сайт, а не приложение.
 
 const APP_W = 390;
-const DEMO_URL = `${import.meta.env.BASE_URL}demo/sushisan/index.html`;
+// в dev Vite не отдаёт index.html по адресу папки, на Cloudflare Pages наоборот «/index.html» уводит редиректом
+const DEMO_URL = `${import.meta.env.BASE_URL}demo/sushisan/${import.meta.env.DEV ? "index.html" : ""}`;
 
 export function initDemo() {
   const phone = document.querySelector('[data-demo]');
