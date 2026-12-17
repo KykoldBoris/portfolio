@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<title>Аватарки — варіанти</title>
+<style>
+  @font-face { font-family: 'Unbounded'; src: url('../node_modules/@fontsource-variable/unbounded/files/unbounded-cyrillic-wght-normal.woff2') format('woff2'); font-weight: 200 900; unicode-range: U+0400-04FF; }
+  @font-face { font-family: 'Unbounded'; src: url('../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2') format('woff2'); font-weight: 200 900; }
+  :root { --bg: #0a0a0b; --accent: #d6ff3d; --text: #f4f4ef; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #333; display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; }
+  .av {
+    position: relative;
+    width: 1080px; height: 1080px;
+    display: grid; place-items: center;
+    overflow: hidden;
+    font-family: 'Unbounded', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  /* мягкое свечение как на сайте */
+  .glow::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 42%, rgba(214, 255, 61, 0.16), transparent 62%);
+  }
+  .grid::after {
+    content: ''; position: absolute; inset: 0; opacity: .5;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 90px 90px;
+    mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 70%);
+  }
+
+  /* 1. Монограма на салатовому */
+  .v1 { background: var(--accent); color: var(--bg); }
+  .v1 b { font-weight: 700; font-size: 560px; line-height: 1; letter-spacing: -0.04em; translate: 0 -10px; }
+
+  /* 2. «М» з крапкою, як логотип сайту */
+  .v2 b { position: relative; z-index: 1; font-weight: 700; font-size: 540px; line-height: 1; letter-spacing: -0.04em; translate: -40px -10px; }
+  .v2 b i { position: absolute; right: -150px; bottom: 70px; width: 120px; height: 120px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 120px rgba(214,255,61,.55); }
+
+  /* 3. Телефон */
+  .v3 .phone {
+    position: relative; z-index: 1;
+    width: 420px; height: 780px; border-radius: 96px;
+    border: 26px solid #2a2a30; background: #121215;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.1), 0 60px 160px -40px rgba(214,255,61,.45);
+    display: grid; place-items: center;
+  }
+  .v3 .phone::before { content: ''; position: absolute; top: 34px; left: 50%; translate: -50% 0; width: 120px; height: 34px; border-radius: 20px; background: #000; }
+  .v3 .phone b { font-weight: 700; font-size: 280px; color: var(--accent); letter-spacing: -0.04em; }
+
+  /* 4. Сітка застосунків */
+  .v4 .tiles { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, 300px); gap: 44px; }
+  .v4 .tiles span { width: 300px; height: 300px; border-radius: 84px; background: #1c1c20; border: 4px solid rgba(255,255,255,.08); }
+  .v4 .tiles span.on { background: var(--accent); border: 0; display: grid; place-items: center; box-shadow: 0 30px 120px -20px rgba(214,255,61,.6); }
+  .v4 .tiles span.on b { font-weight: 700; font-size: 190px; color: var(--bg); letter-spacing: -0.04em; translate: 0 -6px; }
+
+  /* 5. Курсор розробника */
+  .v5 b { position: relative; z-index: 1; font-weight: 600; font-size: 460px; letter-spacing: -0.05em; line-height: 1; translate: -10px -20px; }
+  .v5 b u { text-decoration: none; color: var(--accent); }
+
+  /* 6. Бульбашка чату */
+  .v6 .bubble {
+    position: relative; z-index: 1;
+    width: 700px; height: 560px; border-radius: 170px 170px 170px 40px;
+    background: var(--accent); display: grid; place-items: center;
+    translate: 0 -20px;
+    box-shadow: 0 50px 160px -40px rgba(214,255,61,.55);
+  }
+  .v6 .bubble b { font-weight: 700; font-size: 340px; color: var(--bg); letter-spacing: -0.04em; translate: 0 -10px; }
+  .v6 .dots { position: absolute; right: 120px; bottom: 96px; display: flex; gap: 18px; }
+  .v6 .dots i { width: 34px; height: 34px; border-radius: 50%; background: var(--bg); opacity: .85; }
+</style>
+</head>
+<body>
+  <div class="av v1" id="v1"><b>М</b></div>
+  <div class="av v2 glow grid" id="v2"><b>М<i></i></b></div>
+  <div class="av v3 glow" id="v3"><div class="phone"><b>М</b></div></div>
+  <div class="av v4 glow" id="v4"><div class="tiles"><span></span><span class="on"><b>М</b></span><span></span><span></span></div></div>
+  <div class="av v5 glow grid" id="v5"><b>м<u>_</u></b></div>
+  <div class="av v6" id="v6"><div class="bubble"><b>М</b></div></div>
+</body>
+</html>
