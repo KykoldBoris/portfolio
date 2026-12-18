@@ -293,6 +293,53 @@
       </div>
     </section>
 
+    <!-- ============ 4б. Демо онлайн-запису ============ -->
+    <section class="case case--booking" id="booking" style="--case: var(--booking)" aria-labelledby="booking-title">
+      <div class="container booking">
+        <header class="case__head">
+          <p class="case__index">03</p>
+          <p class="eyebrow" data-i18n="booking.eyebrow">Демо · онлайн-запис · салони й барбершопи</p>
+          <h2 class="case__title" id="booking-title" data-i18n="booking.title">Онлайн-запис</h2>
+          <p class="case__lead" data-i18n="booking.lead">Клієнт сам обирає послугу, майстра й вільний час — без дзвінків і переписок у Direct. Ви отримуєте запис у Telegram, клієнт — нагадування.</p>
+          <ul class="anker__points">
+            <li data-i18n="booking.p1">Послуги з цінами й тривалістю, кілька за раз</li>
+            <li data-i18n="booking.p2">Запис до конкретного майстра або до будь-якого вільного</li>
+            <li data-i18n="booking.p3">Нагадування в Telegram за добу й за 2 години</li>
+            <li data-i18n="booking.p4">Перенесення й скасування в один тап</li>
+            <li data-i18n="booking.p5">Розклад усіх майстрів і каса за день — для власника</li>
+          </ul>
+          <p class="booking__note" data-i18n="booking.note">Демо на вигаданих закладах: записи з нього нікуди не надходять.</p>
+        </header>
+        <div class="try__device">
+          <div class="booking__switch" role="tablist" aria-label="Варіант демо">
+            <button type="button" role="tab" aria-selected="true" data-demo-variant="barber" data-i18n="booking.barber">Барбершоп</button>
+            <button type="button" role="tab" aria-selected="false" data-demo-variant="salon" data-i18n="booking.salon">Салон краси</button>
+          </div>
+          <div class="phone phone--live" data-demo="booking" data-variant="barber">
+            <div class="phone__screen">
+              <div class="phone__status" aria-hidden="true">
+                <span data-demo-clock>13:05</span>
+                <svg viewBox="0 0 34 12"><path d="M1 9h2v2H1zm4-2h2v4H5zm4-2h2v6H9zm4-3h2v9h-2z" /><rect x="19" y="1.5" width="13" height="9" rx="2.5" fill="none" stroke="currentColor" /><rect x="20.5" y="3" width="9" height="6" rx="1.2" /></svg>
+              </div>
+              <!-- Демо (public/demo/booking): вантажиться лише після натискання кнопки -->
+              <div class="phone__app" data-demo-host></div>
+              <div class="phone__placeholder" data-demo-cover>
+                <img src="/media/booking-barber.webp" alt="" width="780" height="1596" loading="lazy" data-demo-poster />
+                <button class="phone__start" type="button" data-demo-start>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                  <span data-i18n="booking.start">Спробувати записатися</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <a class="try__full" href="/demo/booking/" target="_blank" rel="noopener" data-demo-full>
+            <span data-i18n="try.full">Відкрити на весь екран</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ 5. Послуги ============ -->
     <section class="services" id="services" aria-labelledby="services-title">
       <div class="container">
@@ -316,7 +363,7 @@
             <p class="service__for" data-i18n="svc2.for">Салони краси, барбери, масаж, автосервіси, репетитори</p>
             <p class="service__text" data-i18n="svc2.text">Клієнт сам обирає послугу, майстра й час. Менше дзвінків і переписок.</p>
             <p class="service__price"><b data-i18n="price2">від 2 500 ₴</b><span data-i18n="market2">у студій — від 5 000 ₴</span></p>
-            <span class="service__example service__example--soon" data-i18n="svc2.example">Демо для салону — скоро</span>
+            <a class="service__example" href="#booking" data-i18n="svc2.example">Спробувати демо →</a>
           </article>
           <article class="service">
             <i class="service__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg></i>

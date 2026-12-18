@@ -15,6 +15,7 @@
   --accent-ink: #0a0a0b;  /* текст на акценте */
   --sushi: #ff4d8d;       /* Sushi San */
   --anker: #ff6a3d;       /* Анкер */
+  --booking: #e3a94f;     /* демо онлайн-запису */
 
   --font-display: 'Unbounded Variable', 'Unbounded', system-ui, sans-serif;
   --font-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
@@ -915,6 +916,64 @@ ol, ul { padding: 0; list-style: none; }
   .anker { grid-template-columns: 1fr; }
   .devices { margin-right: 8%; }
   .devices .phone--small { right: -10%; width: min(170px, 34vw); }
+}
+
+/* ============================================================
+   4б. Демо онлайн-запису
+   ============================================================ */
+.case--booking {
+  background:
+    radial-gradient(ellipse 55% 45% at 90% 40%, rgba(227, 169, 79, 0.09), transparent 70%),
+    var(--bg);
+  border-top: 1px solid var(--line);
+}
+.booking {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(40px, 7vw, 120px);
+}
+.booking__note {
+  display: inline-flex;
+  margin-top: 28px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed var(--line-2);
+  font-size: 0.92rem;
+}
+.booking__switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+}
+.booking__switch button {
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.booking__switch button[aria-selected='true'] { background: var(--case); color: #1b1309; }
+.booking__switch button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.phone--live[data-variant='barber'] .phone__screen,
+.phone--live[data-variant='barber'] .phone__app iframe { background: #0f0d0b; }
+.phone--live[data-variant='salon'] .phone__screen,
+.phone--live[data-variant='salon'] .phone__app iframe { background: #f8f3ef; }
+.phone--live[data-variant='salon'] .phone__status { color: #2b1f1c; }
+.phone--live[data-variant='salon'] .phone__start { color: #1b1309; }
+.case--booking .phone__start { color: #1b1309; }
+@media (max-width: 960px) {
+  .booking { grid-template-columns: 1fr; justify-items: center; }
+  .booking .case__head { justify-self: stretch; }
 }
 
 /* ============================================================

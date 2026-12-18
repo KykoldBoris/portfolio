@@ -194,6 +194,8 @@ function setupReveals() {
       '.case__head .eyebrow',
       '.case__lead',
       '.anker__points li',
+      '.booking__note',
+      '.booking__switch',
       '.case__head .case__links',
       '.case__facts > div',
       '.case--sushi .case__links',
@@ -220,6 +222,15 @@ function setupReveals() {
     duration: 1.5,
     ease: 'expo.out',
     scrollTrigger: { trigger: '.try', start: 'top 75%', once: true },
+  });
+
+  gsap.from('.booking .phone', {
+    y: 140,
+    rotation: -7,
+    autoAlpha: 0,
+    duration: 1.5,
+    ease: 'expo.out',
+    scrollTrigger: { trigger: '.booking', start: 'top 75%', once: true },
   });
 }
 

@@ -1,23 +1,33 @@
-// Живое демо Sushi San в мокапе телефона.
-// Приложение рисуется в родном размере 390 px и масштабируется под экран мокапа.
-// iframe создаётся только по кнопке: страница не тянет лишние ~1 МБ, а на телефоне
-// свайп по мокапу до запуска листает сайт, а не приложение.
+// Живі демо в мокапі телефона: Sushi San і онлайн-запис.
+// Застосунок малюється в рідному розмірі 390 px і масштабується під екран мокапа.
+// iframe створюється лише за кнопкою: сторінка не тягне зайві мегабайти, а на телефоні
+// свайп по мокапу до запуску гортає сайт, а не застосунок.
 
 const APP_W = 390;
-// в dev Vite не отдаёт index.html по адресу папки, на Cloudflare Pages наоборот «/index.html» уводит редиректом
-const DEMO_URL = `${import.meta.env.BASE_URL}demo/sushisan/${import.meta.env.DEV ? "index.html" : ""}`;
+// у dev Vite не віддає index.html за адресою папки, на Cloudflare Pages навпаки «/index.html» веде редиректом
+const demoUrl = (name, query = '') => `${import.meta.env.BASE_URL}demo/${name}/${import.meta.env.DEV ? 'index.html' : ''}${query}`;
 
-export function initDemo() {
-  const phone = document.querySelector('[data-demo]');
-  if (!phone) return;
+const DEMOS = {
+  sushisan: { title: 'Демо Sushi San' },
+  booking: { title: 'Демо онлайн-запису' },
+};
+
+function setupPhone(phone) {
+  const name = phone.dataset.demo || 'sushisan';
   const host = phone.querySelector('[data-demo-host]');
   const cover = phone.querySelector('[data-demo-cover]');
   const start = phone.querySelector('[data-demo-start]');
   const clock = phone.querySelector('[data-demo-clock]');
-  const full = document.querySelector('[data-demo-full]');
-  if (full) full.href = DEMO_URL;
+  const poster = phone.querySelector('[data-demo-poster]');
+  const scope = phone.closest('section') || document;
+  const full = scope.querySelector('[data-demo-full]');
+  const switches = [...scope.querySelectorAll('[data-demo-variant]')];
 
-  // часы в строке статуса
+  let variant = switches.find((b) => b.getAttribute('aria-selected') === 'true')?.dataset.demoVariant || '';
+  const url = () => demoUrl(name, variant ? `?v=${variant}` : '');
+  if (full) full.href = url();
+
+  // годинник у рядку статусу
   const tick = () => {
     clock.textContent = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' });
   };
@@ -33,16 +43,18 @@ export function initDemo() {
   };
   new ResizeObserver(fit).observe(host);
 
-  start.addEventListener('click', () => {
-    if (frame) return;
+  const launch = () => {
+    cover.classList.remove('is-gone');
     cover.classList.add('is-loading');
-    frame = document.createElement('iframe');
-    frame.title = 'Демо Sushi San';
-    frame.src = DEMO_URL;
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.title = DEMOS[name]?.title || 'Демо';
+      host.append(frame);
+    }
     frame.addEventListener(
       'load',
       () => {
-        // даём приложению отрисовать меню, потом снимаем обложку
+        // даємо застосунку відмалюватися, потім знімаємо обкладинку
         setTimeout(() => {
           cover.classList.remove('is-loading');
           cover.classList.add('is-gone');
@@ -51,7 +63,28 @@ export function initDemo() {
       },
       { once: true },
     );
-    host.append(frame);
+    frame.src = url();
     fit();
+  };
+
+  start.addEventListener('click', () => {
+    if (!frame) launch();
   });
+
+  // перемикач варіантів (барбершоп / салон): міняє обкладинку, посилання й уже запущене демо
+  switches.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.demoVariant === variant) return;
+      variant = btn.dataset.demoVariant;
+      switches.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      phone.dataset.variant = variant;
+      if (poster) poster.src = `/media/${name}-${variant}.webp`;
+      if (full) full.href = url();
+      if (frame) launch();
+    });
+  });
+}
+
+export function initDemo() {
+  document.querySelectorAll('[data-demo]').forEach(setupPhone);
 }

@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Демо онлайн-запису</title>
+<!--
+  Демо онлайн-запису для сайту-портфоліо.
+  Вигадані заклади: «ЧУБ barbershop» (?v=barber, за замовчуванням) і «Лаванда» (?v=salon).
+  Усе працює в браузері: записи зберігаються в localStorage і нікуди не надсилаються.
+  Зайнятість майстрів генерується детерміновано від дати, тому клієнтський і адмінський
+  екрани показують той самий розклад.
+-->
+<style>
+@font-face { font-family: 'Manrope'; font-weight: 200 800; font-display: swap; src: url(fonts/manrope-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Manrope'; font-weight: 200 800; font-display: swap; src: url(fonts/manrope-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD,U+20B4; }
+@font-face { font-family: 'Unbounded'; font-weight: 200 900; font-display: swap; src: url(fonts/unbounded-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Unbounded'; font-weight: 200 900; font-display: swap; src: url(fonts/unbounded-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+2000-206F,U+20B4; }
+
+:root {
+  --bg: #0f0d0b; --s1: #1a1714; --s2: #24201b; --s3: #2f2a24;
+  --line: rgba(255, 240, 220, .08); --line2: rgba(255, 240, 220, .16);
+  --text: #f5efe6; --muted: #a59b8e; --dim: #6f675d;
+  --acc: #e3a94f; --acc-ink: #1b1309; --acc-soft: rgba(227, 169, 79, .14);
+  --ok: #7ccf8a; --bad: #e46d5c;
+  --display: 'Unbounded', system-ui, sans-serif;
+  --r: 18px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  color-scheme: dark;
+}
+[data-v="salon"] {
+  --bg: #f8f3ef; --s1: #ffffff; --s2: #f2e9e3; --s3: #e9ddd5;
+  --line: rgba(80, 40, 30, .08); --line2: rgba(80, 40, 30, .16);
+  --text: #2b1f1c; --muted: #8b7a73; --dim: #b4a59e;
+  --acc: #c95f78; --acc-ink: #ffffff; --acc-soft: rgba(201, 95, 120, .12);
+  --ok: #3e9b5a; --bad: #c9473a;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 500 15px/1.45 'Manrope', system-ui, sans-serif;
+  overflow: hidden; -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; }
+svg { display: block; }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+#app { height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.body { flex: 1; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; }
+.body::-webkit-scrollbar { display: none; }
+.screen { padding: 14px 16px 28px; animation: in .42s var(--ease) both; }
+.screen.back { animation-name: inback; }
+@keyframes in { from { opacity: 0; transform: translateX(26px); } }
+@keyframes inback { from { opacity: 0; transform: translateX(-26px); } }
+.fade { animation: fade .4s var(--ease) both; }
+@keyframes fade { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- верх у кроках ---------- */
+.top { display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.top__back { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--s1); }
+.top__mid { flex: 1; min-width: 0; }
+.top__title { font-weight: 800; font-size: 16px; }
+.top__step { color: var(--muted); font-size: 12px; font-weight: 600; }
+.progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
+.progress i { height: 3px; border-radius: 3px; background: var(--s3); transition: background .3s; }
+.progress i.on { background: var(--acc); }
+
+/* ---------- нижня панель ---------- */
+.bar { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; gap: 12px; }
+.bar__info { flex: 1; min-width: 0; }
+.bar__sum { font-weight: 800; font-size: 16px; }
+.bar__meta { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 15px; background: var(--acc); color: var(--acc-ink); font-weight: 800; font-size: 15px; transition: transform .15s, opacity .2s; white-space: nowrap; }
+.btn:active { transform: scale(.97); }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+.btn--ghost { background: var(--s2); color: var(--text); }
+.btn--wide { width: 100%; }
+.btn--sm { height: 40px; padding: 0 14px; border-radius: 12px; font-size: 13.5px; }
+
+.nav { display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
+.nav button { display: grid; justify-items: center; gap: 3px; padding: 6px 0; color: var(--dim); font-size: 11px; font-weight: 700; position: relative; }
+.nav button.on { color: var(--acc); }
+.nav .ic { width: 23px; height: 23px; }
+.nav b { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--acc); color: var(--acc-ink); font-size: 10.5px; line-height: 17px; }
+
+/* ---------- головна ---------- */
+.hero { position: relative; border-radius: 24px; padding: 20px 18px 18px; overflow: hidden; background: var(--s1); border: 1px solid var(--line); }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 100% 0%, var(--acc-soft), transparent 60%); pointer-events: none; }
+.brand { display: flex; align-items: center; gap: 12px; position: relative; }
+.logo { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: var(--acc); color: var(--acc-ink); flex: none; }
+.logo svg { width: 32px; height: 32px; }
+.brand__name { font-family: var(--display); font-weight: 700; font-size: 21px; letter-spacing: -.02em; line-height: 1.1; }
+.brand__sub { color: var(--muted); font-size: 13px; font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; position: relative; }
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 9px; background: var(--s2); font-size: 12.5px; font-weight: 700; color: var(--text); }
+.chip .ic { width: 14px; height: 14px; }
+.chip--ok { color: var(--ok); }
+.star { color: var(--acc); }
+.hero .btn { margin-top: 18px; position: relative; }
+
+.sec { margin-top: 26px; }
+.sec__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.sec__title { font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
+.sec__link { color: var(--acc); font-weight: 700; font-size: 13px; }
+
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 12px; padding: 0 16px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; height: 36px; padding: 0 14px; border-radius: 11px; background: var(--s1); border: 1px solid var(--line); font-weight: 700; font-size: 13.5px; color: var(--muted); }
+.tab.on { background: var(--text); color: var(--bg); border-color: transparent; }
+
+.list { display: grid; gap: 8px; }
+.svc { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--r); background: var(--s1); border: 1px solid var(--line); text-align: left; width: 100%; transition: border-color .2s, background .2s; }
+.svc__main { flex: 1; min-width: 0; }
+.svc__name { font-weight: 750; font-size: 15px; }
+.svc__note { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.svc__price { text-align: right; flex: none; }
+.svc__price b { display: block; font-weight: 800; font-size: 15px; }
+.svc__price span { color: var(--muted); font-size: 12px; }
+.check { width: 26px; height: 26px; border-radius: 9px; border: 1.5px solid var(--line2); display: grid; place-items: center; flex: none; transition: .2s; }
+.check svg { width: 15px; height: 15px; stroke: var(--acc-ink); stroke-width: 3; fill: none; opacity: 0; transform: scale(.5); transition: .2s var(--ease); }
+.svc.on { border-color: var(--acc); background: var(--acc-soft); }
+.svc.on .check { background: var(--acc); border-color: var(--acc); }
+.svc.on .check svg { opacity: 1; transform: none; }
+.svc .plus { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--s2); color: var(--acc); flex: none; }
+
+.masters { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.masters::-webkit-scrollbar { display: none; }
+.mcard { flex: none; width: 128px; padding: 14px 12px; border-radius: var(--r); background: var(--s1); border: 1px solid var(--line); text-align: center; }
+.ava { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto; font-family: var(--display); font-weight: 600; font-size: 20px; color: #fff; position: relative; }
+.ava--sm { width: 48px; height: 48px; font-size: 17px; margin: 0; flex: none; }
+.ava--xs { width: 34px; height: 34px; font-size: 12.5px; margin: 0; flex: none; }
+.mcard__name { margin-top: 10px; font-weight: 800; }
+.mcard__role { color: var(--muted); font-size: 12px; font-weight: 600; }
+.mcard__rate { margin-top: 6px; font-size: 12.5px; font-weight: 800; }
+
+.loyal { margin-top: 26px; padding: 16px; border-radius: var(--r); background: linear-gradient(135deg, var(--acc-soft), transparent 80%), var(--s1); border: 1px dashed var(--line2); }
+.loyal__top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.loyal__title { font-weight: 800; }
+.loyal__sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.dots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 14px; }
+.dots i { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed var(--line2); display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; color: var(--dim); }
+.dots i.on { background: var(--acc); border: 0; color: var(--acc-ink); }
+.dots i.gift { border-style: solid; border-color: var(--acc); color: var(--acc); }
+
+.info { margin-top: 26px; display: grid; gap: 2px; border-radius: var(--r); overflow: hidden; }
+.info__row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: var(--s1); font-size: 14px; font-weight: 600; }
+.info__row .ic { color: var(--acc); flex: none; }
+.info__row span { color: var(--muted); margin-left: auto; font-size: 13px; }
+
+/* ---------- майстер ---------- */
+.mrow { display: flex; align-items: center; gap: 13px; padding: 13px; border-radius: var(--r); background: var(--s1); border: 1px solid var(--line); width: 100%; text-align: left; transition: border-color .2s, background .2s; }
+.mrow.on { border-color: var(--acc); background: var(--acc-soft); }
+.mrow__main { flex: 1; min-width: 0; }
+.mrow__name { font-weight: 800; font-size: 15.5px; display: flex; align-items: center; gap: 7px; }
+.mrow__role { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.mrow__near { margin-top: 5px; font-size: 12.5px; font-weight: 700; color: var(--ok); }
+.mrow__near.none { color: var(--muted); }
+.mrow__price { text-align: right; font-weight: 800; flex: none; }
+.mrow__price span { display: block; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.badge { height: 20px; padding: 0 7px; border-radius: 6px; background: var(--acc-soft); color: var(--acc); font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; letter-spacing: .02em; }
+.any { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--s2); color: var(--acc); flex: none; }
+.note { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--s1); color: var(--muted); font-size: 13px; display: flex; gap: 10px; }
+.note .ic { flex: none; color: var(--acc); width: 18px; height: 18px; margin-top: 1px; }
+
+/* ---------- дата й час ---------- */
+.days { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 4px; scroll-snap-type: x mandatory; }
+.days::-webkit-scrollbar { display: none; }
+.day { flex: none; width: 56px; padding: 9px 0 8px; border-radius: 15px; background: var(--s1); border: 1px solid var(--line); text-align: center; scroll-snap-align: start; transition: .2s; }
+.day small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 700; }
+.day b { display: block; font-size: 19px; font-weight: 800; margin: 1px 0; }
+.day i { display: block; width: 5px; height: 5px; border-radius: 50%; margin: 0 auto; background: var(--ok); }
+.day.full i { background: var(--dim); }
+.day.full b { color: var(--dim); }
+.day.on { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.day.on small { color: var(--acc-ink); opacity: .75; }
+.day.on i { background: var(--acc-ink); }
+.month { font-weight: 800; font-size: 13px; color: var(--muted); margin: 0 0 10px; text-transform: capitalize; }
+.part { margin-top: 20px; }
+.part__t { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; font-weight: 700; margin-bottom: 9px; }
+.part__t .ic { width: 16px; height: 16px; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.slot { height: 44px; border-radius: 12px; background: var(--s1); border: 1px solid var(--line); font-weight: 750; font-size: 14.5px; font-variant-numeric: tabular-nums; transition: .2s; }
+.slot.on { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.empty { text-align: center; padding: 34px 20px; color: var(--muted); }
+.empty .ic { width: 40px; height: 40px; margin: 0 auto 10px; color: var(--dim); stroke-width: 1.5; }
+.empty b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+
+/* ---------- контакти ---------- */
+.sum { padding: 14px; border-radius: var(--r); background: var(--s1); border: 1px solid var(--line); display: grid; gap: 10px; }
+.sum__row { display: flex; align-items: center; gap: 12px; }
+.sum__row .ic { color: var(--acc); flex: none; }
+.sum__row > div:not(.ava) { flex: 1; min-width: 0; font-weight: 700; font-size: 14px; }
+.sum__row small { display: block; color: var(--muted); font-weight: 600; font-size: 12px; }
+.sum__total { display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px dashed var(--line2); font-weight: 800; }
+.tgfill { margin-top: 16px; width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 15px; background: #2aabee; color: #fff; text-align: left; font-weight: 800; font-size: 14px; }
+.tgfill small { display: block; font-weight: 600; font-size: 12px; opacity: .85; }
+.tgfill svg { width: 26px; height: 26px; flex: none; fill: #fff; }
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 0 0 6px 4px; }
+.field input, .field textarea { width: 100%; height: 50px; padding: 0 15px; border-radius: 14px; border: 1px solid var(--line2); background: var(--s1); outline: none; font-weight: 650; transition: border-color .2s; }
+.field textarea { height: 76px; padding: 13px 15px; resize: none; }
+.field input:focus, .field textarea:focus { border-color: var(--acc); }
+.field input.err { border-color: var(--bad); }
+.toggle { margin-top: 14px; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 15px; background: var(--s1); width: 100%; text-align: left; }
+.toggle div { flex: 1; font-weight: 700; font-size: 14px; }
+.toggle small { display: block; color: var(--muted); font-weight: 600; font-size: 12px; }
+.sw { width: 46px; height: 28px; border-radius: 14px; background: var(--s3); position: relative; transition: .25s; flex: none; }
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: .25s var(--ease); box-shadow: 0 2px 5px rgba(0,0,0,.25); }
+.sw.on { background: var(--acc); }
+.sw.on::after { transform: translateX(18px); }
+
+/* ---------- готово ---------- */
+.done { text-align: center; padding-top: 18px; }
+.done__mark { width: 92px; height: 92px; margin: 0 auto; border-radius: 50%; background: var(--acc); display: grid; place-items: center; animation: pop .6s var(--ease) both; box-shadow: 0 18px 50px -12px var(--acc); }
+.done__mark svg { width: 46px; height: 46px; fill: none; stroke: var(--acc-ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .5s .35s ease forwards; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.done h2 { font-family: var(--display); font-weight: 700; font-size: 23px; letter-spacing: -.02em; margin-top: 20px; }
+.done p { color: var(--muted); margin-top: 6px; }
+.done .sum { text-align: left; margin-top: 22px; }
+.remind { margin-top: 12px; display: flex; gap: 12px; align-items: center; padding: 13px 14px; border-radius: 15px; background: var(--acc-soft); text-align: left; font-size: 13px; font-weight: 600; }
+.remind .ic { color: var(--acc); flex: none; }
+.stack { display: grid; gap: 8px; margin-top: 18px; }
+
+/* ---------- мої записи ---------- */
+.h1 { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -.02em; margin: 6px 0 16px; }
+.bk { padding: 14px; border-radius: var(--r); background: var(--s1); border: 1px solid var(--line); }
+.bk + .bk { margin-top: 10px; }
+.bk__top { display: flex; align-items: center; gap: 12px; }
+.bk__when { flex: 1; }
+.bk__when b { display: block; font-weight: 800; font-size: 15.5px; }
+.bk__when span { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.bk__svc { margin-top: 12px; font-weight: 650; font-size: 14px; }
+.bk__svc span { color: var(--muted); }
+.bk__acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.bk--past { opacity: .62; }
+.status { font-size: 11.5px; font-weight: 800; padding: 4px 8px; border-radius: 7px; background: var(--acc-soft); color: var(--acc); }
+.status--done { background: var(--s2); color: var(--muted); }
+
+/* ---------- власник ---------- */
+.ownerbar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--acc-soft); color: var(--acc); font-size: 12.5px; font-weight: 750; }
+.ownerbar .ic { flex: none; width: 18px; height: 18px; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.kpi { padding: 12px; border-radius: 15px; background: var(--s1); border: 1px solid var(--line); }
+.kpi b { display: block; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.tg { margin-top: 14px; border-radius: 16px; overflow: hidden; background: #17212b; color: #f5f5f5; border: 1px solid rgba(255,255,255,.06); }
+.tg__head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #232e3c; font-size: 13px; font-weight: 750; }
+.tg__head i { width: 28px; height: 28px; border-radius: 50%; background: #2aabee; display: grid; place-items: center; font-style: normal; flex: none; }
+.tg__head i svg { width: 15px; height: 15px; fill: #fff; }
+.tg__head span { color: #8a9aab; font-weight: 600; font-size: 11.5px; display: block; }
+.tg__msg { margin: 10px 12px 0; padding: 10px 12px; border-radius: 4px 14px 14px 14px; background: #182533; font-size: 13px; line-height: 1.5; border: 1px solid rgba(255,255,255,.05); }
+.tg__msg b { color: #fff; }
+.tg__msg em { font-style: normal; color: #6ab3f3; }
+.tg__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px 12px 12px; }
+.tg__btns button { height: 34px; border-radius: 8px; background: #2b5278; font-size: 12.5px; font-weight: 700; color: #fff; }
+.grid { margin-top: 14px; border-radius: var(--r); background: var(--s1); border: 1px solid var(--line); overflow: hidden; }
+.grid__head { display: grid; border-bottom: 1px solid var(--line); }
+.grid__head div { padding: 9px 4px; text-align: center; font-size: 12px; font-weight: 800; border-left: 1px solid var(--line); }
+.grid__head div:first-child { border: 0; }
+.grid__head small { display: block; color: var(--muted); font-weight: 600; font-size: 10.5px; }
+.grid__body { position: relative; display: grid; }
+.grid__col { position: relative; border-left: 1px solid var(--line); }
+.grid__times { position: relative; }
+.grid__times span { position: absolute; left: 0; right: 0; text-align: center; font-size: 10.5px; font-weight: 700; color: var(--dim); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+.grid__line { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); }
+.blk { position: absolute; left: 3px; right: 3px; border-radius: 8px; padding: 4px 6px; overflow: hidden; background: var(--s3); border-left: 3px solid var(--muted); text-align: left; font-size: 10.5px; line-height: 1.25; }
+.blk b { display: block; font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blk span { color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blk--new { background: var(--acc-soft); border-left-color: var(--acc); }
+.blk--new b { color: var(--acc); }
+.blk--past { opacity: .5; }
+.now { position: absolute; left: 0; right: 0; height: 2px; background: var(--bad); z-index: 2; }
+.now::before { content: ''; position: absolute; left: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--bad); }
+.offcol { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 11px; font-weight: 700; writing-mode: vertical-rl; background: repeating-linear-gradient(45deg, transparent 0 8px, var(--line) 8px 9px); }
+
+/* ---------- лист знизу та тост ---------- */
+.sheet-bg { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.45); animation: fadebg .25s both; }
+@keyframes fadebg { from { opacity: 0; } }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--bg); animation: up .4s var(--ease) both; }
+@keyframes up { from { transform: translateY(100%); } }
+.sheet__grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line2); margin: 0 auto 14px; }
+.sheet h3 { font-family: var(--display); font-weight: 600; font-size: 18px; margin-bottom: 14px; }
+.toast { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 30; display: flex; gap: 11px; align-items: flex-start; padding: 12px 13px; border-radius: 18px; background: rgba(30, 33, 38, .96); color: #f2f2f2; box-shadow: 0 20px 50px -10px rgba(0,0,0,.5); backdrop-filter: blur(10px); animation: drop .5s var(--ease) both; font-size: 13px; }
+.toast.out { animation: rise .4s ease forwards; }
+@keyframes drop { from { transform: translateY(-130%); } }
+@keyframes rise { to { transform: translateY(-130%); opacity: 0; } }
+.toast i { width: 34px; height: 34px; border-radius: 10px; background: #2aabee; display: grid; place-items: center; flex: none; font-style: normal; }
+.toast i svg { width: 18px; height: 18px; fill: #fff; }
+.toast b { display: block; font-size: 13.5px; }
+.toast span { display: block; color: #c4ccd4; margin-top: 2px; font-size: 12.5px; }
+.toast small { display: block; color: #9aa4af; font-size: 11px; margin-bottom: 1px; }
+.toast--plain i { background: #3a3f46; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(() => {
+'use strict';
+
+/* ================= Дані закладів ================= */
+const V = new URLSearchParams(location.search).get('v') === 'salon' ? 'salon' : 'barber';
+document.documentElement.dataset.v = V;
+
+const LOGO = {
+  barber: '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 20.5c-2.6-3.3-6.8-4.6-10.2-3.1-1.6.7-2.5 2.3-2.2 4 .1.5.7.6 1 .2 1-1.3 2.9-1.8 4.6-1 1.9.9 3.3 2.6 6.8 2.6s4.9-1.7 6.8-2.6c1.7-.8 3.6-.3 4.6 1 .3.4.9.3 1-.2.3-1.7-.6-3.3-2.2-4-3.4-1.5-7.6-.2-10.2 3.1Z"/><path d="M11 6.5c1.2-1.4 3.1-2 5-2s3.8.6 5 2c-1.6-.4-3.3-.4-5 .4-1.7-.8-3.4-.8-5-.4Z" opacity=".55"/></svg>',
+  salon: '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 4c1.4 2.3 1.4 4.6 0 6.9-1.4-2.3-1.4-4.6 0-6.9Zm-5.6 3.3c2.6.3 4.3 1.8 5 4.4-2.6-.3-4.3-1.8-5-4.4Zm11.2 0c-.7 2.6-2.4 4.1-5 4.4.7-2.6 2.4-4.1 5-4.4Zm-11.4 5.8c2.5-.6 4.6.2 6.2 2.3-2.5.6-4.6-.2-6.2-2.3Zm11.6 0c-1.6 2.1-3.7 2.9-6.2 2.3 1.6-2.1 3.7-2.9 6.2-2.3Z"/><path d="M15.2 15.5h1.6V28h-1.6z"/></svg>',
+};
+
+const DATA = {
+  barber: {
+    name: 'ЧУБ', sub: 'barbershop · Олександрія', full: 'ЧУБ barbershop',
+    addr: 'вул. Соборна, 12', hours: 'Щодня 10:00–20:00', rating: '4,9', reviews: 213,
+    open: 10 * 60, close: 20 * 60,
+    loyalTitle: 'Кожна 6-та стрижка — −50%', loyalHave: 3,
+    cats: [
+      { id: 'hair', name: 'Стрижки', items: [
+        { id: 'cut', name: 'Чоловіча стрижка', note: 'Миття голови й укладка', price: 450, dur: 60 },
+        { id: 'buzz', name: 'Стрижка машинкою', note: 'Одна-дві насадки', price: 300, dur: 30 },
+        { id: 'kid', name: 'Дитяча стрижка', note: 'До 12 років', price: 350, dur: 45 },
+      ] },
+      { id: 'beard', name: 'Борода', items: [
+        { id: 'beard', name: 'Моделювання бороди', note: 'Контур, тример, бритва', price: 300, dur: 30 },
+        { id: 'shave', name: 'Королівське гоління', note: 'Гарячий рушник, небезпечна бритва', price: 400, dur: 45 },
+      ] },
+      { id: 'combo', name: 'Комплекси', items: [
+        { id: 'cutbeard', name: 'Стрижка + борода', note: 'Найпопулярніше', price: 650, dur: 90 },
+        { id: 'father', name: 'Батько + син', note: 'Дві стрижки поспіль', price: 700, dur: 90 },
+      ] },
+      { id: 'extra', name: 'Додатково', items: [
+        { id: 'grey', name: 'Камуфляж сивини', note: 'Природний відтінок', price: 250, dur: 30 },
+        { id: 'mask', name: 'Чорна маска', note: 'Очищення шкіри', price: 150, dur: 15 },
+      ] },
+    ],
+    masters: [
+      { id: 'artem', name: 'Артем', role: 'Топ-барбер', rating: '5,0', k: 1.2, badge: 'ТОП', skills: ['hair', 'beard', 'combo', 'extra'], c: ['#c8893a', '#6b3f1c'] },
+      { id: 'denys', name: 'Денис', role: 'Барбер', rating: '4,9', k: 1, skills: ['hair', 'beard', 'combo', 'extra'], c: ['#5d7a8c', '#253540'], off: [1] },
+      { id: 'vlad', name: 'Влад', role: 'Молодший барбер', rating: '4,8', k: 0.85, badge: '−15%', skills: ['hair', 'beard', 'extra'], c: ['#7c8a5a', '#333d22'], off: [3] },
+    ],
+    clients: ['Олександр', 'Максим', 'Дмитро', 'Андрій', 'Іван', 'Сергій', 'Богдан', 'Микита', 'Олег', 'Тарас', 'Роман', 'Євген', 'Павло', 'Віталій'],
+    demoUser: { name: 'Олександр', phone: '671234567' },
+    past: [{ d: -26, t: 15 * 60, svc: ['cutbeard'], m: 'artem' }, { d: -54, t: 12 * 60, svc: ['cut'], m: 'denys' }],
+  },
+  salon: {
+    name: 'Лаванда', sub: 'салон краси · Олександрія', full: 'Салон краси «Лаванда»',
+    addr: 'пр. Соборний, 40', hours: 'Щодня 9:00–19:00', rating: '4,8', reviews: 341,
+    open: 9 * 60, close: 19 * 60,
+    loyalTitle: '6-й візит — −20% на будь-яку послугу', loyalHave: 2,
+    cats: [
+      { id: 'nails', name: 'Манікюр', items: [
+        { id: 'mangel', name: 'Манікюр з покриттям', note: 'Гель-лак, дизайн 2 нігтів', price: 650, dur: 90 },
+        { id: 'manclean', name: 'Манікюр без покриття', note: 'Гігієнічний', price: 350, dur: 45 },
+        { id: 'ext', name: 'Нарощування нігтів', note: 'Будь-яка довжина', price: 950, dur: 150 },
+        { id: 'pedi', name: 'Педикюр з покриттям', note: 'Апаратний', price: 750, dur: 90 },
+      ] },
+      { id: 'lash', name: 'Вії та брови', items: [
+        { id: 'lash2d', name: 'Нарощування вій 2D', note: 'Ефект на вибір', price: 750, dur: 120 },
+        { id: 'lami', name: 'Ламінування вій', note: 'З фарбуванням', price: 600, dur: 60 },
+        { id: 'brow', name: 'Корекція й фарбування брів', note: 'Хна або фарба', price: 350, dur: 45 },
+      ] },
+      { id: 'hair', name: 'Волосся', items: [
+        { id: 'wcut', name: 'Жіноча стрижка', note: 'З укладкою', price: 500, dur: 60 },
+        { id: 'color', name: 'Фарбування в один тон', note: 'Середня довжина', price: 1500, dur: 150 },
+        { id: 'style', name: 'Вечірня зачіска', note: 'Локони, збирання', price: 700, dur: 60 },
+      ] },
+    ],
+    masters: [
+      { id: 'olena', name: 'Олена', role: 'Майстер манікюру', rating: '5,0', k: 1, badge: 'ТОП', skills: ['nails'], c: ['#c56b86', '#6b2b40'] },
+      { id: 'iryna', name: 'Ірина', role: 'Майстер манікюру', rating: '4,9', k: 1, skills: ['nails'], c: ['#9b7cc0', '#433066'], off: [1] },
+      { id: 'kateryna', name: 'Катерина', role: 'Лешмейкер, бровіст', rating: '4,9', k: 1, skills: ['lash'], c: ['#d38f63', '#6e3c1e'] },
+      { id: 'maryna', name: 'Марина', role: 'Перукар-стиліст', rating: '4,8', k: 1, skills: ['hair'], c: ['#5c9a8f', '#22463f'], off: [2] },
+    ],
+    clients: ['Анна', 'Марія', 'Олена', 'Юлія', 'Катерина', 'Наталія', 'Ірина', 'Вікторія', 'Дарина', 'Софія', 'Аліна', 'Тетяна', 'Ольга', 'Христина'],
+    demoUser: { name: 'Анна', phone: '671234567' },
+    past: [{ d: -21, t: 11 * 60, svc: ['mangel'], m: 'olena' }, { d: -47, t: 14 * 60, svc: ['lami'], m: 'kateryna' }],
+  },
+};
+const D = DATA[V];
+const SVC = {};
+D.cats.forEach((c) => c.items.forEach((s) => { s.cat = c.id; SVC[s.id] = s; }));
+const M = Object.fromEntries(D.masters.map((m) => [m.id, m]));
+
+/* ================= Утиліти ================= */
+const ICON = {
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/>',
+  chart: '<rect x="3.5" y="4" width="17" height="16.5" rx="3"/><path d="M3.5 9.5h17M9 9.5v11"/>',
+  pin: '<path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  star: '<path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z" fill="currentColor" stroke="none"/>',
+  user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/>',
+  users: '<circle cx="9" cy="9" r="3.3"/><path d="M3 19c.9-3 3.2-4.5 6-4.5s5.1 1.5 6 4.5"/><path d="M15.5 5.8a3.3 3.3 0 0 1 0 6.4M17.5 14.7c1.7.6 2.9 2 3.5 4.3"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  day: '<path d="M3 17h18"/><path d="M6.5 17a5.5 5.5 0 0 1 11 0"/><path d="M12 6v2.5M5 9.5l1.7 1.7M19 9.5l-1.7 1.7"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/>',
+  phone: '<path d="M6.6 3.5h2.6l1.6 4.2-2 1.5a11 11 0 0 0 5.9 5.9l1.5-2 4.2 1.6v2.6a2.2 2.2 0 0 1-2.4 2.2C10.6 19 5 13.4 4.4 5.9a2.2 2.2 0 0 1 2.2-2.4Z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  shuffle: '<path d="M4 7h3.5c4.5 0 4.5 10 9 10H20M17 14l3 3-3 3M4 17h3.5c1.3 0 2.2-.8 3-2M13.5 9c.8-1.2 1.7-2 3-2H20M17 4l3 3-3 3"/>',
+  wallet: '<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M16 12.5h1.5M3.5 9.5h17"/>',
+  shield: '<path d="M12 3.5 5 6.2v5.3c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6.2z"/><path d="m9 12 2 2 4-4"/>',
+};
+const ic = (n, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24">${ICON[n]}</svg>`;
+const TG_SVG = '<svg viewBox="0 0 24 24"><path d="M20.7 4.3 2.9 11.2c-1.2.5-1.2 1.2 0 1.6l4.6 1.4 1.7 5.3c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.2-2.2 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.1c.3-1.2-.5-1.8-1.7-1.3ZM8.4 13.9l9.6-6.1c.5-.3.9-.1.5.2l-8 7.2-.3 3.4z"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pad = (n) => String(n).padStart(2, '0');
+const hm = (m) => `${Math.floor(m / 60)}:${pad(m % 60)}`;
+const money = (n) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₴`;
+const durTxt = (m) => (m < 60 ? `${m} хв` : `${Math.floor(m / 60)} год${m % 60 ? ` ${m % 60} хв` : ''}`);
+const DOW = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+const DOW_FULL = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота'];
+const MON = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+const MON_N = ['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'];
+
+const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dateOf = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = dateOf(k); d.setDate(d.getDate() + n); return keyOf(d); };
+const today = () => keyOf(new Date());
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+function dayLabel(k, full) {
+  const t = today();
+  const d = dateOf(k);
+  const base = `${d.getDate()} ${MON[d.getMonth()]}`;
+  if (k === t) return full ? `Сьогодні, ${base}` : 'сьогодні';
+  if (k === addDays(t, 1)) return full ? `Завтра, ${base}` : 'завтра';
+  return full ? `${DOW_FULL[d.getDay()][0].toUpperCase()}${DOW_FULL[d.getDay()].slice(1)}, ${base}` : `${DOW[d.getDay()]}, ${base}`;
+}
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = seed; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const priceFor = (svcId, mId) => Math.round((SVC[svcId].price * (mId && M[mId] ? M[mId].k : 1)) / 10) * 10;
+const ava = (m, cls = '') => `<div class="ava ${cls}" style="background:linear-gradient(140deg,${m.c[0]},${m.c[1]})">${m.name[0]}</div>`;
+
+/* ================= Записи ================= */
+const STORE = `demo-booking-${V}`;
+let bookings = [];
+try { bookings = JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { bookings = []; }
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(bookings)); } catch (e) { /* приватний режим */ } };
+
+// Розклад майстра на день: детерміновані «чужі» записи + записи користувача
+const cache = new Map();
+function seeded(m, k) {
+  const ck = `${m.id}|${k}`;
+  if (cache.has(ck)) return cache.get(ck);
+  const dow = dateOf(k).getDay();
+  let res;
+  if (m.off && m.off.includes(dow)) res = { off: true, list: [] };
+  else {
+    const r = rng(hash(`${V}|${ck}`));
+    const svcs = Object.values(SVC).filter((s) => m.skills.includes(s.cat));
+    const busy = (dow === 5 || dow === 6 ? 0.48 : 0.33) - Math.min(0.2, Math.max(0, (dateOf(k) - dateOf(today())) / 864e5) * 0.012);
+    const list = [];
+    let t = D.open;
+    while (t < D.close) {
+      if (r() < busy) {
+        const s = svcs[Math.floor(r() * svcs.length)];
+        if (t + s.dur > D.close) break;
+        list.push({ start: t, dur: s.dur, svc: [s.id], client: D.clients[Math.floor(r() * D.clients.length)], phone: `${60 + Math.floor(r() * 39)}${Math.floor(1000000 + r() * 8999999)}` });
+        t += s.dur;
+      } else t += 30;
+    }
+    res = { off: false, list };
+  }
+  cache.set(ck, res);
+  return res;
+}
+function dayOf(m, k, exceptId) {
+  const s = seeded(m, k);
+  const mine = bookings.filter((b) => b.master === m.id && b.date === k && b.id !== exceptId)
+    .map((b) => ({ start: b.start, dur: b.dur, svc: b.svc, client: b.name, phone: b.phone, mine: true, id: b.id }));
+  return { off: s.off, list: s.off ? [] : [...s.list, ...mine].sort((a, b) => a.start - b.start) };
+}
+function isFree(m, k, start, need, exceptId) {
+  if (start + need > D.close) return false;
+  if (k === today() && start < nowMin() + 15) return false;
+  const day = dayOf(m, k, exceptId);
+  if (day.off) return false;
+  return !day.list.some((x) => start < x.start + x.dur && x.start < start + need);
+}
+
+/* ================= Стан ================= */
+const S = {
+  tab: 'home', screen: 'home', dir: '',
+  cat: D.cats[0].id,
+  sel: [], master: null, date: null, time: null,
+  name: '', phone: '', comment: '', remind: true,
+  editId: null, lastId: null,
+  ownerDate: today(), sheet: null,
+};
+const history = [];
+const need = () => S.sel.reduce((a, id) => a + SVC[id].dur, 0);
+const eligible = () => D.masters.filter((m) => S.sel.every((id) => m.skills.includes(SVC[id].cat)));
+const total = (mId) => S.sel.reduce((a, id) => a + priceFor(id, mId), 0);
+function slotsOf(k) {
+  const ms = S.master === 'any' ? eligible() : [M[S.master]];
+  const out = [];
+  for (let t = D.open; t + need() <= D.close; t += 30) {
+    if (ms.some((m) => isFree(m, k, t, need(), S.editId))) out.push(t);
+  }
+  return out;
+}
+function nearest(m) {
+  for (let i = 0; i < 14; i++) {
+    const k = addDays(today(), i);
+    for (let t = D.open; t + need() <= D.close; t += 30) if (isFree(m, k, t, need(), S.editId)) return `${dayLabel(k)} о ${hm(t)}`;
+  }
+  return null;
+}
+
+/* ================= Навігація ================= */
+function go(screen) { history.push(S.screen); S.screen = screen; S.dir = ''; render(true); }
+function back() { S.screen = history.pop() || 'home'; S.dir = 'back'; render(true); }
+function tab(t) { S.tab = t; S.screen = t; history.length = 0; S.dir = ''; render(true); }
+function startBooking(svcId) {
+  S.sel = svcId ? [svcId] : []; S.master = null; S.date = null; S.time = null; S.editId = null;
+  history.length = 0; history.push('home'); S.screen = 'services'; S.dir = ''; render(true);
+}
+
+/* ================= Екрани ================= */
+const STEPS = { services: 1, master: 2, time: 3, contact: 4 };
+const TITLES = { services: 'Оберіть послугу', master: 'Оберіть майстра', time: 'Дата й час', contact: 'Ваші контакти' };
+
+function top() {
+  const n = STEPS[S.screen];
+  return `<div class="top"><button class="top__back" data-a="back" aria-label="Назад">${ic('back')}</button>
+    <div class="top__mid"><div class="top__title">${S.editId ? 'Перенесення запису' : TITLES[S.screen]}</div>
+    <div class="progress">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div></div>
+    <div class="top__step">${n} / 4</div></div>`;
+}
+
+function homeScreen() {
+  const have = Math.min(6, D.loyalHave + bookings.length);
+  const cat = D.cats.find((c) => c.id === S.cat);
+  return `<div class="screen ${S.dir}">
+    <div class="hero">
+      <div class="brand"><div class="logo">${LOGO[V]}</div><div><div class="brand__name">${D.name}</div><div class="brand__sub">${D.sub}</div></div></div>
+      <div class="meta"><span class="chip"><span class="star">${ic('star')}</span>${D.rating} · ${D.reviews} відгуків</span>
+      <span class="chip chip--ok">● Відкрито до ${hm(D.close)}</span></div>
+      <button class="btn btn--wide" data-a="book">${ic('cal')} Записатися онлайн</button>
+    </div>
+    <div class="sec"><div class="sec__head"><div class="sec__title">Послуги й ціни</div></div>
+      <div class="tabs">${D.cats.map((c) => `<button class="tab ${c.id === S.cat ? 'on' : ''}" data-a="cat" data-id="${c.id}">${c.name}</button>`).join('')}</div>
+      <div class="list fade" data-k="${S.cat}">${cat.items.map((s) => `<button class="svc" data-a="book" data-id="${s.id}">
+        <div class="svc__main"><div class="svc__name">${s.name}</div><div class="svc__note">${durTxt(s.dur)} · ${s.note}</div></div>
+        <div class="svc__price"><b>${money(s.price)}</b></div><span class="plus">${ic('plus')}</span></button>`).join('')}</div>
+    </div>
+    <div class="sec"><div class="sec__head"><div class="sec__title">Майстри</div></div>
+      <div class="masters">${D.masters.map((m) => `<div class="mcard">${ava(m)}<div class="mcard__name">${m.name}</div><div class="mcard__role">${m.role}</div><div class="mcard__rate"><span class="star">★</span> ${m.rating}</div></div>`).join('')}</div>
+    </div>
+    <div class="loyal"><div class="loyal__top"><div><div class="loyal__title">${D.loyalTitle}</div><div class="loyal__sub">${have >= 6 ? 'Знижка вже чекає на вас!' : `Ще ${6 - have} ${6 - have === 1 ? 'візит' : 'візити'} до знижки`}</div></div><span class="badge">БОНУС</span></div>
+      <div class="dots">${[1, 2, 3, 4, 5, 6].map((i) => `<i class="${i <= have ? 'on' : i === 6 ? 'gift' : ''}">${i === 6 ? '%' : i <= have ? '✓' : i}</i>`).join('')}</div></div>
+    <div class="info">
+      <div class="info__row">${ic('pin')}${D.addr}<span>Маршрут</span></div>
+      <div class="info__row">${ic('clock')}${D.hours}</div>
+      <div class="info__row">${ic('phone')}+380 67 000 00 00<span>Подзвонити</span></div>
+    </div>
+  </div>`;
+}
+
+function servicesScreen() {
+  return `<div class="screen ${S.dir}">
+    <div class="tabs">${D.cats.map((c) => `<button class="tab ${c.id === S.cat ? 'on' : ''}" data-a="cat" data-id="${c.id}">${c.name}</button>`).join('')}</div>
+    <div class="list fade" data-k="${S.cat}">${D.cats.find((c) => c.id === S.cat).items.map((s) => `<button class="svc ${S.sel.includes(s.id) ? 'on' : ''}" data-a="pick" data-id="${s.id}">
+      <span class="check">${CHECK_SVG}</span>
+      <div class="svc__main"><div class="svc__name">${s.name}</div><div class="svc__note">${s.note}</div></div>
+      <div class="svc__price"><b>${money(s.price)}</b><span>${durTxt(s.dur)}</span></div></button>`).join('')}</div>
+    <div class="note">${ic('info')}<span>Можна обрати кілька послуг — час і ціна порахуються разом.</span></div>
+  </div>`;
+}
+
+function masterScreen() {
+  const list = eligible();
+  return `<div class="screen ${S.dir}"><div class="list">
+    <button class="mrow ${S.master === 'any' ? 'on' : ''}" data-a="master" data-id="any"><span class="any">${ic('shuffle')}</span>
+      <div class="mrow__main"><div class="mrow__name">Будь-який вільний</div><div class="mrow__role">Покажемо всі вільні години</div></div>
+      <div class="mrow__price">від ${money(Math.min(...list.map((m) => total(m.id))))}</div></button>
+    ${list.map((m) => { const n = nearest(m); return `<button class="mrow ${S.master === m.id ? 'on' : ''}" data-a="master" data-id="${m.id}">${ava(m, 'ava--sm')}
+      <div class="mrow__main"><div class="mrow__name">${m.name}${m.badge ? `<span class="badge">${m.badge}</span>` : ''}</div><div class="mrow__role">${m.role} · <span class="star">★</span> ${m.rating}</div>
+      <div class="mrow__near ${n ? '' : 'none'}">${n ? `Найближче: ${n}` : 'Немає вільного часу на 2 тижні'}</div></div>
+      <div class="mrow__price">${money(total(m.id))}</div></button>`; }).join('')}
+  </div></div>`;
+}
+
+function timeScreen() {
+  const days = Array.from({ length: 14 }, (_, i) => addDays(today(), i));
+  if (!S.date) S.date = days.find((k) => slotsOf(k).length) || days[0];
+  const slots = slotsOf(S.date);
+  const parts = [['sun', 'Ранок', (t) => t < 12 * 60], ['day', 'День', (t) => t >= 12 * 60 && t < 17 * 60], ['moon', 'Вечір', (t) => t >= 17 * 60]];
+  const d = dateOf(S.date);
+  return `<div class="screen ${S.dir}">
+    <div class="month">${MON_N[d.getMonth()]} ${d.getFullYear()}</div>
+    <div class="days">${days.map((k) => { const dd = dateOf(k); const full = !slotsOf(k).length; return `<button class="day ${k === S.date ? 'on' : ''} ${full ? 'full' : ''}" data-a="date" data-id="${k}"><small>${k === today() ? 'сьог.' : DOW[dd.getDay()]}</small><b>${dd.getDate()}</b><i></i></button>`; }).join('')}</div>
+    ${slots.length ? parts.map(([icon, name, f]) => { const ts = slots.filter(f); return ts.length ? `<div class="part fade"><div class="part__t">${ic(icon)}${name}</div><div class="slots">${ts.map((t) => `<button class="slot ${S.time === t ? 'on' : ''}" data-a="time" data-id="${t}">${hm(t)}</button>`).join('')}</div></div>` : ''; }).join('')
+      : `<div class="empty fade">${ic('cal')}<b>Цей день зайнятий</b>Оберіть іншу дату — зелена крапка означає, що є вільні години.</div>`}
+  </div>`;
+}
+
+function summary(b) {
+  const m = M[b.master];
+  return `<div class="sum">
+    <div class="sum__row">${ic('cal')}<div>${dayLabel(b.date, true)}<small>${hm(b.start)}–${hm(b.start + b.dur)} · ${durTxt(b.dur)}</small></div></div>
+    <div class="sum__row">${ava(m, 'ava--xs')}<div>${m.name}<small>${m.role}</small></div></div>
+    <div class="sum__row">${ic('list')}<div>${b.svc.map((id) => SVC[id].name).join(', ')}<small>${D.addr}</small></div></div>
+    <div class="sum__total"><span>До сплати в закладі</span><span>${money(b.price)}</span></div>
+  </div>`;
+}
+function pickMaster() {
+  if (S.master !== 'any') return S.master;
+  return eligible().find((m) => isFree(m, S.date, S.time, need(), S.editId)).id;
+}
+function contactScreen() {
+  const mId = pickMaster();
+  const draft = { master: mId, date: S.date, start: S.time, dur: need(), svc: S.sel, price: total(mId) };
+  return `<div class="screen ${S.dir}">
+    ${summary(draft)}
+    <button class="tgfill" data-a="tgfill">${TG_SVG}<div>Заповнити з Telegram<small>Імʼя й номер підставляться самі</small></div></button>
+    <div class="field"><label for="f-name">Імʼя</label><input id="f-name" data-f="name" value="${esc(S.name)}" placeholder="Як до вас звертатись" autocomplete="given-name" /></div>
+    <div class="field"><label for="f-phone">Телефон</label><input id="f-phone" data-f="phone" value="${esc(fmtPhone(S.phone))}" placeholder="+380 (__) ___ __ __" inputmode="tel" autocomplete="tel" /></div>
+    <div class="field"><label for="f-com">Коментар <span style="font-weight:600">(необовʼязково)</span></label><textarea id="f-com" data-f="comment" placeholder="${V === 'barber' ? 'Напр.: як минулого разу, коротше з боків' : 'Напр.: хочу нюдовий відтінок'}">${esc(S.comment)}</textarea></div>
+    <button class="toggle" data-a="remind"><div>Нагадати в Telegram<small>За добу й за 2 години до візиту</small></div><span class="sw ${S.remind ? 'on' : ''}"></span></button>
+  </div>`;
+}
+
+function doneScreen() {
+  const b = bookings.find((x) => x.id === S.lastId);
+  if (!b) return homeScreen();
+  return `<div class="screen ${S.dir}"><div class="done">
+    <div class="done__mark"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+    <h2>${b.moved ? 'Запис перенесено' : 'Ви записані!'}</h2>
+    <p>${esc(b.name)}, чекаємо вас ${dayLabel(b.date)} о ${hm(b.start)}</p>
+    ${summary(b)}
+    ${b.remind ? `<div class="remind">${ic('bell')}<span>Нагадаємо в Telegram за добу й за 2 години. Перенести чи скасувати можна в «Мої записи».</span></div>` : ''}
+    <div class="stack"><button class="btn btn--wide" data-a="ics">${ic('cal')} Додати в календар</button>
+    <button class="btn btn--ghost btn--wide" data-a="tab" data-id="my">Мої записи</button></div>
+  </div></div>`;
+}
+
+function myScreen() {
+  const t = today(); const nm = nowMin();
+  const upcoming = bookings.filter((b) => b.date > t || (b.date === t && b.start + b.dur > nm)).sort((a, b) => (a.date + pad(a.start)).localeCompare(b.date + pad(b.start)));
+  const past = D.past.map((p) => ({ date: addDays(t, p.d), start: p.t, svc: p.svc, master: p.m, dur: p.svc.reduce((a, id) => a + SVC[id].dur, 0), price: p.svc.reduce((a, id) => a + priceFor(id, p.m), 0) }));
+  const card = (b, isPast) => { const m = M[b.master]; return `<div class="bk ${isPast ? 'bk--past' : ''}">
+    <div class="bk__top">${ava(m, 'ava--sm')}<div class="bk__when"><b>${dayLabel(b.date, true)}, ${hm(b.start)}</b><span>${m.name} · ${money(b.price)}</span></div>
+    <span class="status ${isPast ? 'status--done' : ''}">${isPast ? 'Було' : 'Підтверджено'}</span></div>
+    <div class="bk__svc">${b.svc.map((id) => SVC[id].name).join(', ')} <span>· ${durTxt(b.dur)}</span></div>
+    ${isPast ? `<div class="bk__acts" style="grid-template-columns:1fr"><button class="btn btn--ghost btn--sm" data-a="again" data-id="${b.svc.join(',')}" data-m="${b.master}">Записатися так само</button></div>`
+      : `<div class="bk__acts"><button class="btn btn--ghost btn--sm" data-a="move" data-id="${b.id}">Перенести</button><button class="btn btn--ghost btn--sm" data-a="cancel" data-id="${b.id}">Скасувати</button></div>`}
+  </div>`; };
+  return `<div class="screen ${S.dir}"><div class="h1">Мої записи</div>
+    ${upcoming.length ? upcoming.map((b) => card(b, false)).join('') : `<div class="empty">${ic('cal')}<b>Поки немає записів</b>Оберіть послугу і вільний час — це займе хвилину.<div class="stack"><button class="btn" data-a="book">Записатися</button></div></div>`}
+    <div class="sec"><div class="sec__head"><div class="sec__title">Історія</div></div>${past.map((b) => card(b, true)).join('')}</div>
+  </div>`;
+}
+
+function ownerScreen() {
+  const k = S.ownerDate; const t = today(); const nm = nowMin();
+  const PX = 1.05;
+  const days = Array.from({ length: 7 }, (_, i) => addDays(t, i));
+  const cols = D.masters.map((m) => ({ m, day: dayOf(m, k) }));
+  const all = cols.flatMap((c) => c.day.list.map((x) => ({ ...x, m: c.m })));
+  const revenue = all.reduce((a, x) => a + x.svc.reduce((s, id) => s + priceFor(id, x.m.id), 0), 0);
+  const workMin = cols.filter((c) => !c.day.off).length * (D.close - D.open);
+  const load = workMin ? Math.round((all.reduce((a, x) => a + x.dur, 0) / workMin) * 100) : 0;
+  const last = [...bookings].sort((a, b) => b.created - a.created)[0];
+  const H = (D.close - D.open) * PX;
+  const hours = []; for (let h = D.open; h <= D.close; h += 60) hours.push(h);
+  const tpl = `38px repeat(${cols.length}, 1fr)`;
+  const msg = last
+    ? `<b>🆕 Новий запис${last.moved ? ' (перенесено)' : ''}</b><br>${esc(last.name)} · <em>${fmtPhone(last.phone)}</em><br>${last.svc.map((id) => SVC[id].name).join(', ')}<br>${M[last.master].name} · ${dayLabel(last.date, true)}, ${hm(last.start)}–${hm(last.start + last.dur)}<br>💰 ${money(last.price)}${last.comment ? `<br>💬 ${esc(last.comment)}` : ''}`
+    : `<b>🆕 Новий запис</b><br>${D.clients[0]} · <em>+380 67 123 45 67</em><br>${D.cats[0].items[0].name}<br>${D.masters[0].name} · ${dayLabel(addDays(t, 1), true)}, 15:30<br>💰 ${money(priceFor(D.cats[0].items[0].id, D.masters[0].id))}<br><span style="color:#8a9aab">Запишіться в «Запис» — і тут зʼявиться ваш</span>`;
+  return `<div class="screen ${S.dir}">
+    <div class="ownerbar">${ic('shield')}Так бачить розклад власник або адміністратор</div>
+    <div class="tg"><div class="tg__head"><i>${TG_SVG}</i><div>${D.full} · бот<span>сповіщення в Telegram</span></div></div>
+      <div class="tg__msg">${msg}</div>
+      <div class="tg__btns"><button data-a="toast" data-id="Клієнт отримав підтвердження">✅ Підтвердити</button><button data-a="toast" data-id="Відкриваємо дзвінок…">📞 Подзвонити</button></div></div>
+    <div class="sec" style="margin-top:20px"><div class="days">${days.map((d) => { const dd = dateOf(d); return `<button class="day ${d === k ? 'on' : ''}" data-a="odate" data-id="${d}"><small>${d === t ? 'сьог.' : DOW[dd.getDay()]}</small><b>${dd.getDate()}</b><i style="visibility:hidden"></i></button>`; }).join('')}</div></div>
+    <div class="kpis"><div class="kpi"><b>${all.length}</b><span>записів</span></div><div class="kpi"><b>${money(revenue)}</b><span>каса за день</span></div><div class="kpi"><b>${load}%</b><span>завантаження</span></div></div>
+    <div class="grid">
+      <div class="grid__head" style="grid-template-columns:${tpl}"><div></div>${cols.map((c) => `<div>${c.m.name}<small>${c.day.off ? 'вихідний' : `${c.day.list.length} зап.`}</small></div>`).join('')}</div>
+      <div class="grid__body" style="grid-template-columns:${tpl};height:${H + 16}px;padding-top:8px">
+        <div class="grid__times">${hours.map((h) => `<span style="top:${(h - D.open) * PX}px">${hm(h)}</span>`).join('')}</div>
+        ${cols.map((c) => `<div class="grid__col">${hours.map((h) => `<div class="grid__line" style="top:${(h - D.open) * PX}px"></div>`).join('')}
+          ${c.day.off ? '<div class="offcol">вихідний</div>' : c.day.list.map((x) => { const pastB = k < t || (k === t && x.start + x.dur <= nm); return `<button class="blk ${x.mine ? 'blk--new' : ''} ${pastB ? 'blk--past' : ''}" style="top:${(x.start - D.open) * PX + 1}px;height:${x.dur * PX - 2}px" data-a="blk" data-id="${c.m.id}|${x.start}"><b>${x.mine ? '★ ' : ''}${esc(x.client)}</b><span>${hm(x.start)} · ${SVC[x.svc[0]].name}</span></button>`; }).join('')}
+        </div>`).join('')}
+        ${k === t && nm > D.open && nm < D.close ? `<div class="now" style="top:${(nm - D.open) * PX + 8}px;left:38px"></div>` : ''}
+      </div>
+    </div>
+    <div class="note">${ic('info')}<span>Ваші записи підсвічені. Власник бачить усіх майстрів одразу, а кожен майстер — лише свій розклад.</span></div>
+  </div>`;
+}
+
+/* ================= Лист і тост ================= */
+function sheetHtml() {
+  if (!S.sheet) return '';
+  const [mId, start] = S.sheet.split('|');
+  const m = M[mId];
+  const x = dayOf(m, S.ownerDate).list.find((y) => String(y.start) === start);
+  if (!x) return '';
+  const p = x.svc.reduce((a, id) => a + priceFor(id, m.id), 0);
+  return `<div class="sheet-bg" data-a="close"></div><div class="sheet"><div class="sheet__grab"></div>
+    <h3>${esc(x.client)}${x.mine ? ' <span class="badge">з застосунку</span>' : ''}</h3>
+    <div class="sum">
+      <div class="sum__row">${ic('cal')}<div>${dayLabel(S.ownerDate, true)}<small>${hm(x.start)}–${hm(x.start + x.dur)}</small></div></div>
+      <div class="sum__row">${ava(m, 'ava--xs')}<div>${m.name}<small>${m.role}</small></div></div>
+      <div class="sum__row">${ic('list')}<div>${x.svc.map((id) => SVC[id].name).join(', ')}</div></div>
+      <div class="sum__row">${ic('phone')}<div>${fmtPhone(x.phone)}</div></div>
+      <div class="sum__total"><span>Сума</span><span>${money(p)}</span></div>
+    </div>
+    <div class="bk__acts"><button class="btn btn--sm" data-a="toast" data-id="Відкриваємо дзвінок…">${ic('phone')} Подзвонити</button><button class="btn btn--ghost btn--sm" data-a="toast" data-id="Відкриваємо чат у Telegram…">Написати</button></div>
+  </div>`;
+}
+let toastTimer;
+function toast(title, text, plain) {
+  document.querySelectorAll('.toast').forEach((t) => t.remove());
+  const el = document.createElement('div');
+  el.className = `toast ${plain ? 'toast--plain' : ''}`;
+  el.innerHTML = `<i>${plain ? ic('info') : TG_SVG}</i><div>${plain ? '' : `<small>${D.full} · зараз</small>`}<b>${title}</b>${text ? `<span>${text}</span>` : ''}</div>`;
+  app.append(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, plain ? 2200 : 4800);
+}
+
+/* ================= Рендер ================= */
+const app = document.getElementById('app');
+function bottomBar() {
+  if (S.screen === 'services') {
+    const n = S.sel.length;
+    return `<div class="bar"><div class="bar__info"><div class="bar__sum">${n ? `від ${money(Math.min(...(eligible().length ? eligible() : [null]).map((m) => total(m && m.id))))}` : 'Нічого не обрано'}</div><div class="bar__meta">${n ? `${n} ${n === 1 ? 'послуга' : 'послуги'} · ${durTxt(need())}` : 'Оберіть хоча б одну послугу'}</div></div><button class="btn" data-a="next" ${n ? '' : 'disabled'}>Далі</button></div>`;
+  }
+  if (S.screen === 'master') return `<div class="bar"><div class="bar__info"><div class="bar__sum">${S.master ? (S.master === 'any' ? 'Будь-який майстер' : M[S.master].name) : 'Майстра не обрано'}</div><div class="bar__meta">${durTxt(need())}</div></div><button class="btn" data-a="next" ${S.master ? '' : 'disabled'}>Далі</button></div>`;
+  if (S.screen === 'time') return `<div class="bar"><div class="bar__info"><div class="bar__sum">${S.time != null ? `${dayLabel(S.date)}, ${hm(S.time)}` : 'Оберіть час'}</div><div class="bar__meta">${S.master === 'any' ? 'Будь-який майстер' : M[S.master].name} · ${durTxt(need())}</div></div><button class="btn" data-a="next" ${S.time != null ? '' : 'disabled'}>Далі</button></div>`;
+  if (S.screen === 'contact') return `<div class="bar"><button class="btn btn--wide" data-a="confirm">${S.editId ? 'Перенести запис' : 'Підтвердити запис'}</button></div>`;
+  return '';
+}
+function nav() {
+  const up = bookings.filter((b) => b.date > today() || (b.date === today() && b.start + b.dur > nowMin())).length;
+  const on = (t) => (S.tab === t && !STEPS[S.screen] ? 'on' : '');
+  return `<nav class="nav"><button class="${on('home')}" data-a="tab" data-id="home">${ic('cal')}Запис</button>
+    <button class="${on('my')}" data-a="tab" data-id="my">${ic('list')}Мої записи${up ? `<b>${up}</b>` : ''}</button>
+    <button class="${on('owner')}" data-a="tab" data-id="owner">${ic('chart')}Для власника</button></nav>`;
+}
+function render(scrollTop, animate) {
+  const body = app.querySelector('.body');
+  const keep = scrollTop ? 0 : body ? body.scrollTop : 0;
+  const scr = { home: homeScreen, services: servicesScreen, master: masterScreen, time: timeScreen, contact: contactScreen, done: doneScreen, my: myScreen, owner: ownerScreen }[S.screen]();
+  const inFlow = !!STEPS[S.screen];
+  app.innerHTML = `${inFlow ? top() : ''}<div class="body">${scr}</div>${inFlow ? bottomBar() : nav()}${sheetHtml()}`;
+  const nb = app.querySelector('.body');
+  nb.scrollTop = keep;
+  if (!scrollTop) nb.querySelectorAll(animate ? '.screen' : '.screen, .fade').forEach((s) => (s.style.animation = 'none'));
+  if (S.screen === 'time' && scrollTop) { const on = app.querySelector('.day.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); nb.scrollTop = 0; }
+}
+
+/* ================= Телефон ================= */
+function digits(v) { let d = String(v).replace(/\D/g, ''); if (d.startsWith('380')) d = d.slice(3); else if (d.startsWith('0')) d = d.slice(1); return d.slice(0, 9); }
+function fmtPhone(d) {
+  d = digits(d);
+  if (!d) return '';
+  let s = `+380 (${d.slice(0, 2)}`;
+  if (d.length > 2) s += `) ${d.slice(2, 5)}`;
+  if (d.length > 5) s += ` ${d.slice(5, 7)}`;
+  if (d.length > 7) s += ` ${d.slice(7, 9)}`;
+  return s;
+}
+
+function ics(b) {
+  const d = dateOf(b.date);
+  const st = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, b.start);
+  const en = new Date(st.getTime() + b.dur * 6e4);
+  const f = (x) => `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;
+  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//demo//booking//UK', 'BEGIN:VEVENT', `UID:${b.id}@demo`, `DTSTART:${f(st)}`, `DTEND:${f(en)}`,
+    `SUMMARY:${D.full}: ${b.svc.map((id) => SVC[id].name).join(', ')}`, `LOCATION:${D.addr}`, `DESCRIPTION:Майстер: ${M[b.master].name}`,
+    'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Нагадування', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
+  a.download = 'zapys.ics';
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ================= Події ================= */
+app.addEventListener('input', (e) => {
+  const f = e.target.dataset.f;
+  if (!f) return;
+  if (f === 'phone') {
+    const d = digits(e.target.value);
+    S.phone = d;
+    e.target.value = fmtPhone(d);
+    e.target.classList.remove('err');
+  } else { S[f] = e.target.value; e.target.classList.remove('err'); }
+});
+
+app.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  const a = el.dataset.a; const id = el.dataset.id;
+  switch (a) {
+    case 'back': back(); break;
+    case 'tab': tab(id); break;
+    case 'book': startBooking(id); break;
+    case 'cat': S.cat = id; render(false, true); break;
+    case 'pick': {
+      if (S.sel.includes(id)) S.sel = S.sel.filter((x) => x !== id);
+      else {
+        const next = [...S.sel, id];
+        if (!D.masters.some((m) => next.every((x) => m.skills.includes(SVC[x].cat)))) { toast('Ці послуги роблять різні майстри', 'Запишіться на них окремо', true); return; }
+        S.sel = next;
+      }
+      S.master = null; S.date = null; S.time = null; render(); break;
+    }
+    case 'master': S.master = id; S.date = null; S.time = null; render(); break;
+    case 'date': S.date = id; S.time = null; render(false, true); break;
+    case 'time': S.time = Number(id); render(); break;
+    case 'next': go({ services: 'master', master: 'time', time: 'contact' }[S.screen]); break;
+    case 'remind': S.remind = !S.remind; render(); break;
+    case 'tgfill': S.name = D.demoUser.name; S.phone = D.demoUser.phone; render(); toast('Дані підставлено з Telegram', '', true); break;
+    case 'confirm': {
+      const nameI = app.querySelector('#f-name'); const phI = app.querySelector('#f-phone');
+      let bad = false;
+      if (!S.name.trim()) { nameI.classList.add('err'); bad = true; }
+      if (digits(S.phone).length !== 9) { phI.classList.add('err'); bad = true; }
+      if (bad) { toast('Вкажіть імʼя й телефон', 'Або натисніть «Заповнити з Telegram»', true); return; }
+      const mId = pickMaster();
+      const b = { id: S.editId || `b${Date.now().toString(36)}`, svc: [...S.sel], master: mId, date: S.date, start: S.time, dur: need(), price: total(mId),
+        name: S.name.trim(), phone: S.phone, comment: S.comment.trim(), remind: S.remind, created: Date.now(), moved: !!S.editId };
+      bookings = bookings.filter((x) => x.id !== b.id); bookings.push(b); save();
+      S.lastId = b.id; S.editId = null; history.length = 0; S.tab = 'my'; S.screen = 'done'; S.dir = ''; render(true);
+      if (b.remind) setTimeout(() => toast(`Нагадування: ${dayLabel(b.date)} о ${hm(b.start)}`, `${b.svc.map((x) => SVC[x].name).join(', ')} · ${M[b.master].name}. Так виглядатиме нагадування в Telegram.`), 2600);
+      break;
+    }
+    case 'ics': { const b = bookings.find((x) => x.id === S.lastId); if (b) ics(b); break; }
+    case 'cancel': bookings = bookings.filter((x) => x.id !== id); save(); render(); toast('Запис скасовано', 'Час знову вільний для інших', true); break;
+    case 'move': {
+      const b = bookings.find((x) => x.id === id);
+      S.sel = [...b.svc]; S.master = b.master; S.date = b.date; S.time = null; S.editId = b.id; S.name = b.name; S.phone = b.phone; S.comment = b.comment;
+      history.length = 0; history.push('my'); S.screen = 'time'; S.dir = ''; render(true); break;
+    }
+    case 'again': {
+      S.sel = id.split(','); S.master = el.dataset.m; S.date = null; S.time = null; S.editId = null;
+      history.length = 0; history.push('my'); S.screen = 'time'; S.dir = ''; render(true); break;
+    }
+    case 'odate': S.ownerDate = id; render(false, true); break;
+    case 'blk': S.sheet = id; render(); break;
+    case 'close': S.sheet = null; render(); break;
+    case 'toast': S.sheet = null; render(); toast(id, 'Це демо — насправді дія виконається', true); break;
+    default:
+  }
+});
+
+render(true);
+})();
+</script>
+</body>
+</html>
